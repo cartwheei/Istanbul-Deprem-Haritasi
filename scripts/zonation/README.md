@@ -46,7 +46,7 @@ Kontrol amaçlı kare bazlı çıktı: `scripts/zonation/out/<yaka>-cells.csv`
 ## Çalıştırma
 
 ```bash
-python3 -m venv .venv-zonation && .venv-zonation/bin/pip install pillow numpy pyproj shapely
+python3 -m venv .venv-zonation && .venv-zonation/bin/pip install pillow numpy pyproj shapely pymupdf pytest
 .venv-zonation/bin/python scripts/zonation/anadolu.py
 .venv-zonation/bin/python scripts/zonation/avrupa.py
 ```
