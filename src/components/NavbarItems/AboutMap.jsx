@@ -16,8 +16,11 @@ function AboutMap() {
           <p className="ibb-map-description">
             <strong>Yer sarsıntısı (PGA):</strong> İBB Deprem ve Zemin İnceleme
             Müdürlüğü'nün Anadolu Yakası (2009) ve Avrupa Yakası Güneyi (2007)
-            Mikrobölgeleme raporlarındaki, 475 yıllık dönüş periyoduna karşılık
-            gelen en büyük yer ivmesi (PGA) haritalarından sayısallaştırılmıştır.
+            Mikrobölgeleme raporlarındaki en büyük yer ivmesi (PGA)
+            haritalarından sayısallaştırılmıştır. 475 yıllık dönüş periyodu
+            (50 yılda %10 aşılma olasılığı) Avrupa raporunda açıkça belirtilir;
+            Anadolu için aynı yöntem ve danışman (OYO) nedeniyle aynı esas
+            varsayılmıştır.
             Değerler g cinsindendir; kartta gösterilen "yaklaşık hissedilme"
             (MMI) PGA'dan Wald ve ark. (1999) dönüşümüyle hesaplanan tahmini
             bir değerdir.

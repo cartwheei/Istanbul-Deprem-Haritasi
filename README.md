@@ -4,13 +4,13 @@
 
 ## Türkçe
 
-Anadolu Yakası'nda bir adresin İBB mikrobölgeleme çalışmasına (2009) göre hangi
-yer sarsıntısı sınıfında olduğunu ve İstanbul çevresindeki son depremleri (USGS)
-gösteren ücretsiz harita.
+Bir adresin İBB mikrobölgeleme çalışmalarına (Anadolu 2009, Avrupa Güneyi 2007)
+göre yer sarsıntısı (PGA) ve sıvılaşma sınıfını, mahallenin 7,5 Mw senaryo
+sonuçlarını ve İstanbul çevresindeki son depremleri (USGS) gösteren ücretsiz harita.
 
-> Harita **zemini** gösterir, binanızı değil. Veri 2009 tarihlidir, yalnızca
-> Anadolu Yakası'nı kapsar ve 250 m çözünürlüktedir; parsel bazlı zemin etüdünün
-> yerini tutmaz.
+> Harita **zemini** gösterir, binanızı değil. Veri 2007/2009 tarihlidir, Anadolu
+> Yakası ve Avrupa Yakası Güneyi'ni kapsar (Avrupa kuzeyi kapsam dışı), 250 m
+> çözünürlüktedir; parsel bazlı zemin etüdünün yerini tutmaz.
 
 ### Çalıştırma
 
@@ -20,7 +20,7 @@ cp .env.example .env.local   # VITE_MAPBOX_TOKEN değerini girin
 npm run dev                  # http://localhost:3000
 ```
 
-- Node.js 20.19+
+- Node.js 22.12+
 - Token: `cartwheel` Mapbox hesabından, URL kısıtlı **public (`pk.`)** token.
   Commit etmeyin; yayında GitHub secret `VITE_MAPBOX_TOKEN` kullanılır.
 - `master`'a her push GitHub Actions ile GitHub Pages'e yayınlanır.
@@ -29,22 +29,24 @@ npm run dev                  # http://localhost:3000
 
 ## English
 
-A free map showing which ground-shaking class an address on Istanbul's Anatolian
-side falls into, per İBB's 2009 microzonation study, plus recent earthquakes
+A free map showing the ground-shaking (PGA) and liquefaction class of an address
+per İBB's microzonation studies (Anatolian side 2009, southern European side
+2007), the neighbourhood's 7.5 Mw scenario results, and recent earthquakes
 around Istanbul from USGS.
 
-> The map shows **soil**, not your building. Data is from 2009, covers the
-> Anatolian side only, and has 250 m resolution; it does not replace a
-> parcel-level soil survey.
+> The map shows **soil**, not your building. Data is from 2007/2009, covers the
+> Anatolian side and southern European side only, and has 250 m resolution; it
+> does not replace a parcel-level soil survey.
 
 Run: `npm install`, copy `.env.example` to `.env.local` and set a URL-restricted
-public Mapbox token, then `npm run dev`. Requires Node.js 20.19+.
+public Mapbox token, then `npm run dev`. Requires Node.js 22.12+.
 
 ## Veri / Data
 
-- Yer sarsıntısı (PGA, 475 yıllık) ve sıvılaşma tehlikesi: İBB Deprem ve Zemin İnceleme
+- Yer sarsıntısı (PGA) ve sıvılaşma tehlikesi: İBB Deprem ve Zemin İnceleme
   Müdürlüğü mikrobölgeleme raporları – Anadolu Yakası (2009), Avrupa Yakası Güneyi (2007),
-  250 m kare: https://depremzemin.ibb.istanbul/
+  250 m kare: https://depremzemin.ibb.istanbul/ (475 yıllık / 50 yılda %10 esası Avrupa
+  raporunda açıkça belirtilir; Anadolu için aynı yöntem ve danışman (OYO) nedeniyle varsayılmıştır)
 - Mahalle bazlı 7,5 Mw gece senaryosu ve 2017 bina sayıları: İBB Açık Veri Portalı
   (İBB Açık Veri Lisansı): https://data.ibb.gov.tr/
 - Mahalle sınırları: OpenStreetMap katkıcıları (ODbL)
