@@ -19,25 +19,21 @@ import { FaGlobe } from "react-icons/fa";
 import Legend from "./Legend";
 import Navbar from "./Navbar";
 import Pins from "./Pins";
-import ZoneInfo from "./ZoneInfo";
+import LocationCard from "./LocationCard";
 import {
   anadolu_geojson_line,
   anadolu_geojson_name,
   anadolu_geojson_polygon,
 } from "./LayerData";
 import { geojson } from "./anadolu_data";
-import {
-  ZONATION_SOURCES,
-  ZONATION_LAYER_ID,
-  zonationFillLayer,
-  findZone,
-} from "./zonation";
+import { DATA_FILES, pgaFillLayer, liqFillLayer, liqLineLayer } from "./hazard";
+import { lookupAt } from "./locationData";
 import "./Map.css";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 const MAP_STYLE = "mapbox://styles/cartwheel/ckulfthjs0eop17o744fi3sym";
 // Raster tileset of the Anadolu shaking map baked into the Mapbox style.
-// Hidden once the vector zonation data is loaded.
+// Hidden on load: the PGA / liquefaction vector layers replace it.
 const LEGACY_RASTER_LAYER = "cartwheel-8niv4uha";
 
 if (!MAPBOX_TOKEN) {
@@ -112,50 +108,71 @@ function ResetControl({ onClick }) {
   );
 }
 
-function useZonationData() {
-  const [data, setData] = useState({});
+// One entry per data file: { state: "loading" | "ok" | "error", fc }.
+const DATA_KEYS = [
+  ["pga", "anadolu", DATA_FILES.pga.anadolu],
+  ["pga", "avrupa", DATA_FILES.pga.avrupa],
+  ["liq", "anadolu", DATA_FILES.liq.anadolu],
+  ["liq", "avrupa", DATA_FILES.liq.avrupa],
+  ["mahalle", "all", DATA_FILES.mahalle],
+];
+
+function useHazardData() {
+  const [entries, setEntries] = useState(() =>
+    Object.fromEntries(DATA_KEYS.map(([k, side]) => [`${k}.${side}`, { state: "loading" }]))
+  );
   useEffect(() => {
     let cancelled = false;
-    for (const [side, { file }] of Object.entries(ZONATION_SOURCES)) {
+    for (const [kind, side, file] of DATA_KEYS) {
+      const set = (entry) =>
+        !cancelled && setEntries((prev) => ({ ...prev, [`${kind}.${side}`]: entry }));
       fetch(`${import.meta.env.BASE_URL}data/${file}`)
         .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-        .then((fc) => !cancelled && setData((prev) => ({ ...prev, [side]: fc })))
-        .catch((err) => console.warn(`Bölgeleme verisi yüklenemedi (${side}):`, err));
+        .then((fc) =>
+          fc?.type === "FeatureCollection" ? set({ state: "ok", fc }) : Promise.reject("geçersiz")
+        )
+        .catch((err) => {
+          console.warn(`Veri yüklenemedi (${file}):`, err);
+          set({ state: "error" });
+        });
     }
     return () => {
       cancelled = true;
     };
   }, []);
-  return data;
+
+  const files = useMemo(() => {
+    const group = (kind) =>
+      DATA_KEYS.filter(([k]) => k === kind).map(([, side]) => entries[`${kind}.${side}`]);
+    return { pga: group("pga"), liq: group("liq"), mahalle: group("mahalle") };
+  }, [entries]);
+
+  const merged = (list) => ({
+    type: "FeatureCollection",
+    features: list.flatMap((f) => (f.state === "ok" ? f.fc.features ?? [] : [])),
+  });
+  const pgaCollection = useMemo(() => merged(files.pga), [files.pga]);
+  const liqCollection = useMemo(() => merged(files.liq), [files.liq]);
+  return { files, pgaCollection, liqCollection };
 }
 
 function Map() {
   const mapRef = useRef(null);
-  const [mapLoaded, setMapLoaded] = useState(false);
   const [sidebar, setSidebarState] = useState(false);
   const [earthQuake, setEarthQuake] = useState({});
-  const [zonePopup, setZonePopup] = useState(null);
-  const [cursor, setCursor] = useState("");
-  const zonation = useZonationData();
+  const [card, setCard] = useState(null);
+  const [showLiq, setShowLiq] = useState(true);
+  const { files, pgaCollection, liqCollection } = useHazardData();
 
-  const zonationCollection = useMemo(
-    () => ({
-      type: "FeatureCollection",
-      features: Object.values(zonation).flatMap((fc) => fc.features ?? []),
-    }),
-    [zonation]
-  );
-
-  // Hide the old raster once the vector version of the Anadolu side is in.
-  useEffect(() => {
+  const onMapLoad = useCallback(() => {
     const map = mapRef.current?.getMap();
-    if (mapLoaded && zonation.anadolu && map?.getLayer(LEGACY_RASTER_LAYER)) {
+    if (map?.getLayer(LEGACY_RASTER_LAYER)) {
       map.setLayoutProperty(LEGACY_RASTER_LAYER, "visibility", "none");
     }
-  }, [mapLoaded, zonation.anadolu]);
+  }, []);
 
   const resetMap = useCallback(() => {
-    setZonePopup(null);
+    setCard(null);
     mapRef.current?.flyTo({
       center: [INITIAL_VIEW.longitude, INITIAL_VIEW.latitude],
       zoom: INITIAL_VIEW.zoom,
@@ -167,23 +184,25 @@ function Map() {
     mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13, speed: 1.2 });
   }, []);
 
-  const onMapClick = useCallback((e) => {
-    const feature = e.features?.[0];
-    if (!feature) return;
-    setZonePopup({
-      longitude: e.lngLat.lng,
-      latitude: e.lngLat.lat,
-      ...feature.properties,
-    });
+  const openCardAt = useCallback((point, place) => {
+    setCard({ point, place });
   }, []);
 
+  const cardData = useMemo(() => (card ? lookupAt(card.point, files) : null), [card, files]);
+
+  const onMapClick = useCallback(
+    (e) => openCardAt([e.lngLat.lng, e.lngLat.lat]),
+    [openCardAt]
+  );
+
   const onGeocoderResult = useCallback(
-    (result) => {
-      const [longitude, latitude] = result.center;
-      const hit = findZone(Object.values(zonation), [longitude, latitude]);
-      setZonePopup({ longitude, latitude, place: result.place_name, ...hit });
-    },
-    [zonation]
+    (result) => openCardAt(result.center, result.place_name),
+    [openCardAt]
+  );
+
+  const onGeolocate = useCallback(
+    (e) => openCardAt([e.coords.longitude, e.coords.latitude], "Konumunuz"),
+    [openCardAt]
   );
 
   return (
@@ -196,12 +215,8 @@ function Map() {
         style={{ width: "100vw", height: "100dvh" }}
         minZoom={8}
         maxBounds={MAX_BOUNDS}
-        interactiveLayerIds={[ZONATION_LAYER_ID]}
         onClick={onMapClick}
-        onMouseEnter={() => setCursor("pointer")}
-        onMouseLeave={() => setCursor("")}
-        cursor={cursor}
-        onLoad={() => setMapLoaded(true)}
+        onLoad={onMapLoad}
       >
         {earthQuake.id && (
           <Pins earthQuake={earthQuake} setEarthQuake={setEarthQuake} />
@@ -213,32 +228,44 @@ function Map() {
           <Layer {...anadolu_geojson_polygon} />
         </Source>
 
-        {zonationCollection.features.length > 0 && (
-          <Source id="zonation" type="geojson" data={zonationCollection}>
-            <Layer {...zonationFillLayer} beforeId={anadolu_geojson_line.id} />
+        {pgaCollection.features.length > 0 && (
+          <Source id="pga" type="geojson" data={pgaCollection}>
+            <Layer {...pgaFillLayer} beforeId={anadolu_geojson_line.id} />
           </Source>
         )}
 
-        {zonePopup && (
+        {liqCollection.features.length > 0 && (
+          <Source id="liq" type="geojson" data={liqCollection}>
+            <Layer
+              {...liqFillLayer}
+              layout={{ visibility: showLiq ? "visible" : "none" }}
+              beforeId={anadolu_geojson_line.id}
+            />
+            <Layer
+              {...liqLineLayer}
+              layout={{ visibility: showLiq ? "visible" : "none" }}
+              beforeId={anadolu_geojson_line.id}
+            />
+          </Source>
+        )}
+
+        {card && (
           <Popup
-            longitude={zonePopup.longitude}
-            latitude={zonePopup.latitude}
+            longitude={card.point[0]}
+            latitude={card.point[1]}
             anchor="bottom"
             closeOnClick={false}
-            onClose={() => setZonePopup(null)}
+            maxWidth="none"
+            onClose={() => setCard(null)}
           >
-            <ZoneInfo
-              zone={zonePopup.zone}
-              side={zonePopup.side}
-              place={zonePopup.place}
-            />
+            <LocationCard place={card.place} {...cardData} />
           </Popup>
         )}
 
         <GeocoderControl onResult={onGeocoderResult} />
         <FullscreenControl position="top-right" />
         <NavigationControl position="top-right" />
-        <GeolocateControl position="top-right" />
+        <GeolocateControl position="top-right" onGeolocate={onGeolocate} />
         <ResetControl onClick={resetMap} />
         <ScaleControl position="bottom-left" />
       </MapGL>
@@ -251,7 +278,11 @@ function Map() {
       >
         <GiHamburgerMenu className="collapse-menu-button-span-svg" />
       </Button>
-      <Legend />
+      <Legend
+        showLiquefaction={showLiq}
+        onToggleLiquefaction={setShowLiq}
+        hidden={Boolean(card)}
+      />
       {sidebar && (
         <Navbar
           setSidebarState={setSidebarState}

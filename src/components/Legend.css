@@ -1,20 +1,43 @@
 .legend {
   background-color: #fff;
-  /* border-radius: 3px; */
-  opacity: 0.85;
+  opacity: 0.9;
   bottom: 40px;
-  /* box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); */
-  font: "Helvetica Neue", Arial, Helvetica, sans-serif;
-  padding: 0.5vw;
+  padding: 6px 8px;
   position: absolute;
   right: 1vw;
   z-index: 1;
-  font-size: 1em;
-  border-style: solid;
-  border-color: black;
+  font-size: 0.8rem;
+  width: 210px;
+  max-width: calc(100vw - 2vw);
+  border: 1px solid #000;
 }
 
-.legend div span {
+.legend h4 {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.legend-bar {
+  height: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+}
+
+.legend-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  margin-bottom: 6px;
+}
+
+.legend-toggle {
+  display: block;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legend-swatch {
   display: inline-block;
   width: 12px;
   height: 12px;
@@ -25,23 +48,16 @@
 
 .legend .legend-note {
   margin-top: 4px;
-  font-size: 0.75em;
+  font-size: 0.7rem;
   color: #555;
-}
-
-h4 {
-  text-align: center;
-  font-size: 2.5vh;
 }
 
 @media (max-width: 600px) {
   .legend {
     bottom: 5vh;
   }
-}
-
-@media (min-width: 1660px) {
-  .legend {
-    bottom: 320px;
+  /* The location card takes the space; the legend would cover it. */
+  .legend-hidden {
+    display: none;
   }
 }

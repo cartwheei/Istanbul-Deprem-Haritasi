@@ -1,12 +1,18 @@
 # İstanbul Deprem Haritası
 
-İstanbul Büyükşehir Belediyesi'nin Anadolu Yakası mikrobölgeleme (2009) zemin etüdü verisini ve USGS'ten son depremleri gösteren harita uygulaması.
+[Türkçe](#türkçe) · [English](#english) · **Canlı / Live:** https://cartwheei.github.io/Istanbul-Deprem-Haritasi/
 
-Canlı: https://cartwheei.github.io/Istanbul-Deprem-Haritasi/
+## Türkçe
 
-## Geliştirme
+Anadolu Yakası'nda bir adresin İBB mikrobölgeleme çalışmasına (2009) göre hangi
+yer sarsıntısı sınıfında olduğunu ve İstanbul çevresindeki son depremleri (USGS)
+gösteren ücretsiz harita.
 
-Gereksinim: Node.js 20.19+
+> Harita **zemini** gösterir, binanızı değil. Veri 2009 tarihlidir, yalnızca
+> Anadolu Yakası'nı kapsar ve 250 m çözünürlüktedir; parsel bazlı zemin etüdünün
+> yerini tutmaz.
+
+### Çalıştırma
 
 ```bash
 npm install
@@ -14,19 +20,37 @@ cp .env.example .env.local   # VITE_MAPBOX_TOKEN değerini girin
 npm run dev                  # http://localhost:3000
 ```
 
-Diğer komutlar: `npm run build`, `npm run preview`, `npm run lint`.
+- Node.js 20.19+
+- Token: `cartwheel` Mapbox hesabından, URL kısıtlı **public (`pk.`)** token.
+  Commit etmeyin; yayında GitHub secret `VITE_MAPBOX_TOKEN` kullanılır.
+- `master`'a her push GitHub Actions ile GitHub Pages'e yayınlanır.
+- Bölgeleme GeoJSON'u (`public/data/`) rapor şekillerinden `scripts/zonation/`
+  betikleriyle üretilir. Kaynak PDF'ler `kaynaklar/` altındadır ve git dışında tutulur.
 
-## Mapbox token
+## English
 
-- Harita stili `cartwheel` Mapbox hesabına ait, token da aynı hesaptan alınmalı.
-- Sadece **public (`pk.`)** token kullanın ve Mapbox panelinden URL kısıtı ekleyin: `https://cartwheei.github.io`, `http://localhost:3000`.
-- Token'ı asla commit etmeyin: yerelde `.env.local`, yayında GitHub secret `VITE_MAPBOX_TOKEN`.
+A free map showing which ground-shaking class an address on Istanbul's Anatolian
+side falls into, per İBB's 2009 microzonation study, plus recent earthquakes
+around Istanbul from USGS.
 
-## Yayınlama
+> The map shows **soil**, not your building. Data is from 2009, covers the
+> Anatolian side only, and has 250 m resolution; it does not replace a
+> parcel-level soil survey.
 
-`master` dalına her push'ta GitHub Actions (`.github/workflows/deploy.yml`) projeyi derleyip GitHub Pages'e yayınlar.
+Run: `npm install`, copy `.env.example` to `.env.local` and set a URL-restricted
+public Mapbox token, then `npm run dev`. Requires Node.js 20.19+.
 
-## Kaynaklar
+## Veri / Data
 
+- Yer sarsıntısı (PGA, 475 yıllık) ve sıvılaşma tehlikesi: İBB Deprem ve Zemin İnceleme
+  Müdürlüğü mikrobölgeleme raporları – Anadolu Yakası (2009), Avrupa Yakası Güneyi (2007),
+  250 m kare: https://depremzemin.ibb.istanbul/
+- Mahalle bazlı 7,5 Mw gece senaryosu ve 2017 bina sayıları: İBB Açık Veri Portalı
+  (İBB Açık Veri Lisansı): https://data.ibb.gov.tr/
+- Mahalle sınırları: OpenStreetMap katkıcıları (ODbL)
+- PGA'dan hissedilme şiddeti (MMI) dönüşümü: Wald ve ark. 1999
 - USGS Earthquake API: https://earthquake.usgs.gov/fdsnws/event/1/
-- İBB Deprem ve Zemin İnceleme Müdürlüğü: https://depremzemin.ibb.istanbul/
+
+## Lisans / License
+
+MIT

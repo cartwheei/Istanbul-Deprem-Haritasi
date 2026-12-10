@@ -14,20 +14,38 @@ function AboutMap() {
       <Accordion.Body>
         <div>
           <p className="ibb-map-description">
-            Yer sarsıntısı tehlike haritası, İstanbul Büyükşehir Belediyesi
-            Deprem ve Zemin İnceleme Müdürlüğü'nün Anadolu Yakası (2009) ve
-            Avrupa Yakası Güneyi (2007) Mikrobölgeleme Projeleri'ndeki
-            "Yer Sarsıntı Tehlikesine göre Bölgeleme" haritalarından
-            sayısallaştırılmıştır.
+            <strong>Yer sarsıntısı (PGA):</strong> İBB Deprem ve Zemin İnceleme
+            Müdürlüğü'nün Anadolu Yakası (2009) ve Avrupa Yakası Güneyi (2007)
+            Mikrobölgeleme raporlarındaki, 475 yıllık dönüş periyoduna karşılık
+            gelen en büyük yer ivmesi (PGA) haritalarından sayısallaştırılmıştır.
+            Değerler g cinsindendir; kartta gösterilen "yaklaşık hissedilme"
+            (MMI) PGA'dan Wald ve ark. (1999) dönüşümüyle hesaplanan tahmini
+            bir değerdir.
           </p>
           <p className="ibb-map-description">
-            Her 250 m x 250 m'lik kareye, ortalama spektral ivme ve kısa
-            periyot spektral ivme bölgelemelerinin birleşimiyle Ags (çok
-            yüksek) ile Dgs (düşük) arasında bir tehlike sınıfı atanmıştır.
-            Harita zeminin sarsıntıyı büyütme eğilimini gösterir; bina
-            dayanıklılığını içermez ve parsel bazlı zemin etüdünün yerini
-            tutmaz. Avrupa Yakası'nın kuzeyi bu çalışmaların kapsamı
-            dışındadır.
+            <strong>Sıvılaşma:</strong> Aynı raporlardaki sıvılaşma tehlikesi
+            haritaları, Yüksek (AL), Orta (BL) ve Düşük (CL) sınıflarıyla
+            gösterilir; lejanttan açıp kapatabilirsiniz. Her iki katman da
+            250 m x 250 m'lik karelerden oluşur.
+          </p>
+          <p className="ibb-map-description">
+            <strong>Kapsam:</strong> Avrupa Yakası'nın kuzeyi ve çalışmaların
+            dışında kalan diğer alanlar için zemin verisi yoktur; bu alanlar
+            haritada renksiz görünür. Veri 2007 ve 2009 tarihlidir. Harita
+            zemini gösterir, binanızı değil; parsel bazlı zemin etüdünün yerini
+            tutmaz.
+          </p>
+          <p className="ibb-map-description">
+            <strong>Mahalle senaryosu:</strong> Karttaki ağır/çok ağır hasarlı
+            bina, can kaybı ve geçici barınma sayıları İBB'nin 7,5 Mw gece
+            senaryosu analiz sonuçlarındandır (bina sayıları 2017 verisidir).
+            Bu, olası senaryolardan yalnızca biridir; bir tahmin ya da kehanet
+            değildir.
+          </p>
+          <p className="ibb-map-description">
+            <strong>Kaynaklar:</strong> İBB mikrobölgeleme raporları; İBB Açık
+            Veri Portalı (İBB Açık Veri Lisansı); mahalle sınırları için
+            OpenStreetMap (ODbL); Wald ve ark. 1999 (PGA–MMI dönüşümü).
           </p>
         </div>
       </Accordion.Body>

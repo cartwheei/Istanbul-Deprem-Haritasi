@@ -1,0 +1,67 @@
+.mapboxgl-popup {
+  max-width: calc(100vw - 24px) !important;
+}
+
+.mapboxgl-popup-content {
+  max-height: 60dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.location-card {
+  width: 300px;
+  max-width: 100%;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 420px) {
+  .location-card {
+    width: calc(100vw - 64px);
+  }
+}
+
+.location-card-place {
+  font-weight: 700;
+  margin: 0 18px 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.location-card-row {
+  padding: 5px 0;
+  border-top: 1px solid #ddd;
+}
+
+.location-card-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #555;
+}
+
+.location-card-sub {
+  color: #444;
+  font-size: 0.8rem;
+}
+
+.location-card-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  vertical-align: middle;
+}
+
+.location-card-links {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.location-card-source {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid #ddd;
+  font-size: 0.7rem;
+  color: #555;
+}
