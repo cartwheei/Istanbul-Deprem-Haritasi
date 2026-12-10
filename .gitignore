@@ -21,3 +21,6 @@ kaynaklar/
 # Bölgeleme betiklerinin kontrol çıktıları
 scripts/zonation/out/
 .venv-zonation/
+
+# Mahalle verisi build çıktıları (ham indirmeler)
+scripts/mahalle/out/
