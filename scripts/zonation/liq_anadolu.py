@@ -238,6 +238,41 @@ def main():
     al4 = open_k(mask & al, 4)
     mask4 = (mask & ~al) | al4
     pos = {(c.col, c.row): (c, cx, cy) for c, cx, cy in zip(cells, px, py)}
+    # Kenar hücreleri (kıyı/dış sınır): 8-komşudan biri hücre kümesi dışında. Orada kare kıyıda kesilir ve
+    # kırmızı proje çizgisi biner; katı çekirdek yerine "iç kara pikselleri" okunur: beyaz/deniz, hücre
+    # kümesi anahattına <=3 px, dere, siyah çizgi/etiket pikselleri dışlanır; kırmızı payı >=%50 ve >=8 piksel -> AL.
+    foot = np.zeros(mask.shape, bool)
+    for cx_, cy_ in zip(px, py):
+        if 5 <= cx_ < rgb.shape[1] - 5 and 5 <= cy_ < rgb.shape[0] - 5:
+            foot[cy_ - 5:cy_ + 5, cx_ - 5:cx_ + 5] = True
+    inner = foot.copy()
+    for _ in range(3):
+        inner = morph(inner, 3, np.all)
+    land = ~(rgb.min(2) > 235) & ~(rgb.max(2) < 90) & ~morph(river, 3, np.any) & inner
+    red_raw = (kidx == 0) & near
+    n_before_edge = sum(1 for v in cells_cls.values() if v == "AL")
+    edge_al = set()
+    for (col, row), (c, cx_, cy_) in pos.items():
+        key = (c.x_src, c.y_src)
+        if key in cells_cls or cx_ - r < 0 or cy_ - r < 0 or cx_ + r + 1 > rgb.shape[1] or cy_ + r + 1 > rgb.shape[0]:
+            continue
+        if all((col + dc, row + dr) in pos for dc in (-1, 0, 1) for dr in (-1, 0, 1)):
+            continue
+        # sadece kıyı kenarı: 11x11 komşulukta >=%10 beyaz/deniz (iç kesimdeki proje sınırı hariç)
+        if (rgb.min(2) > 235)[cy_ - 5:cy_ + 6, cx_ - 5:cx_ + 6].mean() < 0.10:
+            continue
+        # adalar/çıplak proje çizgisi: yalnızca zaten katı çekirdekli bir AL komşusu (8-komşu) olan kenar hücreleri
+        if not any(cells_cls.get((pos[(col + dc, row + dr)][0].x_src, pos[(col + dc, row + dr)][0].y_src)) == "AL"
+                   and (pos[(col + dc, row + dr)][0].x_src, pos[(col + dc, row + dr)][0].y_src) not in edge_al
+                   for dc in (-1, 0, 1) for dr in (-1, 0, 1) if (dc or dr) and (col + dc, row + dr) in pos):
+            continue
+        wl = land[cy_ - r:cy_ + r + 1, cx_ - r:cx_ + r + 1]
+        if wl.sum() < 8:
+            continue
+        share = (red_raw[cy_ - r:cy_ + r + 1, cx_ - r:cx_ + r + 1] & wl).sum() / wl.sum()
+        if share >= 0.5:
+            cells_cls[key] = "AL"; edge_al.add(key); conf_cnt["low"] += 1
+    print("AL coastal edge cells recovered:", len(edge_al), "(AL before edge rule:", n_before_edge, ")")
     grown = True
     while grown:
         grown = False
