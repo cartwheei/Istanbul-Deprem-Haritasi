@@ -55,6 +55,8 @@ const INITIAL_VIEW = {
   zoom: 10,
 };
 
+const isNarrow = () => window.innerWidth <= 600;
+
 function GeocoderControl({ onResult }) {
   const onResultRef = useRef(onResult);
   useEffect(() => {
@@ -164,12 +166,21 @@ function Map() {
   const [showLiq, setShowLiq] = useState(true);
   const { files, pgaCollection, liqCollection } = useHazardData();
 
+  // The hazard layers are inserted before the district "line" layer, so they
+  // are only mounted once that layer exists (it is added by a Source whose
+  // mounting races with the style load and the data fetches).
+  const [lineReady, setLineReady] = useState(false);
+  const checkLineLayer = useCallback(() => {
+    if (mapRef.current?.getMap().getLayer(anadolu_geojson_line.id)) setLineReady(true);
+  }, []);
+
   const onMapLoad = useCallback(() => {
+    checkLineLayer();
     const map = mapRef.current?.getMap();
     if (map?.getLayer(LEGACY_RASTER_LAYER)) {
       map.setLayoutProperty(LEGACY_RASTER_LAYER, "visibility", "none");
     }
-  }, []);
+  }, [checkLineLayer]);
 
   const resetMap = useCallback(() => {
     setCard(null);
@@ -186,6 +197,16 @@ function Map() {
 
   const openCardAt = useCallback((point, place) => {
     setCard({ point, place });
+    // On narrow screens the card is almost as wide as the viewport, so bring
+    // the point to the horizontal center, a bit below the middle, and open
+    // the card upwards (see anchor on the Popup).
+    if (isNarrow()) {
+      mapRef.current?.easeTo({
+        center: point,
+        offset: [0, window.innerHeight * 0.1],
+        duration: 400,
+      });
+    }
   }, []);
 
   const cardData = useMemo(() => (card ? lookupAt(card.point, files) : null), [card, files]);
@@ -217,6 +238,8 @@ function Map() {
         maxBounds={MAX_BOUNDS}
         onClick={onMapClick}
         onLoad={onMapLoad}
+        onStyleData={checkLineLayer}
+        onSourceData={checkLineLayer}
       >
         {earthQuake.id && (
           <Pins earthQuake={earthQuake} setEarthQuake={setEarthQuake} />
@@ -228,13 +251,13 @@ function Map() {
           <Layer {...anadolu_geojson_polygon} />
         </Source>
 
-        {pgaCollection.features.length > 0 && (
+        {lineReady && pgaCollection.features.length > 0 && (
           <Source id="pga" type="geojson" data={pgaCollection}>
             <Layer {...pgaFillLayer} beforeId={anadolu_geojson_line.id} />
           </Source>
         )}
 
-        {liqCollection.features.length > 0 && (
+        {lineReady && liqCollection.features.length > 0 && (
           <Source id="liq" type="geojson" data={liqCollection}>
             <Layer
               {...liqFillLayer}
@@ -253,7 +276,7 @@ function Map() {
           <Popup
             longitude={card.point[0]}
             latitude={card.point[1]}
-            anchor="bottom"
+            anchor={isNarrow() ? "bottom" : undefined}
             closeOnClick={false}
             maxWidth="none"
             onClose={() => setCard(null)}

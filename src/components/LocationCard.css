@@ -3,7 +3,7 @@
 }
 
 .mapboxgl-popup-content {
-  max-height: 60dvh;
+  max-height: 40dvh;
   overflow-y: auto;
   box-sizing: border-box;
 }
