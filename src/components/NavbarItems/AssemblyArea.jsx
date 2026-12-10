@@ -1,4 +1,3 @@
-import { React } from "react";
 import { Accordion, Button } from "react-bootstrap";
 import * as IoIcons from "react-icons/io";
 

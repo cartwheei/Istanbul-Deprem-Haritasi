@@ -1,30 +1,42 @@
-import { React } from "react";
-import { Accordion } from "react-bootstrap";
+import { Accordion, Button } from "react-bootstrap";
 import { RiEarthquakeFill } from "react-icons/ri";
-import { Button } from "react-bootstrap";
+
 
 function LastEarthquakes(props) {
   async function requestEarthQuake() {
-    const date = getDate();
-    const earthQuakeData = await fetchEarthQuakeData(date);
-    const feature = earthQuakeData.features[0];
-    const coords = getEarthQuakeCoords(feature);
-    const info = getEarthQuakeInfo(feature);
+    try {
+      const earthQuakeData = await fetchEarthQuakeData(getDate());
+      const feature = earthQuakeData.features?.[0];
+      if (!feature) return;
+      const coords = getEarthQuakeCoords(feature);
+      const info = getEarthQuakeInfo(feature);
 
-    props.onSelectEarthquake(coords.longitude, coords.latitude);
-    props.setEarthQuake({
-      ...coords,
-      ...info,
-    });
+      props.onSelectEarthquake(coords.longitude, coords.latitude);
+      props.setEarthQuake({
+        ...coords,
+        ...info,
+      });
+    } catch (err) {
+      console.error("Deprem verisi alınamadı:", err);
+    }
   }
 
   const fetchEarthQuakeData = async (date) => {
+    const params = new URLSearchParams({
+      format: "geojson",
+      starttime: "2021-01-02",
+      endtime: date,
+      minlatitude: "40.165460682065535",
+      maxlatitude: "42.14093947168063",
+      minlongitude: "26.153955078125",
+      maxlongitude: "30.147499999999996",
+      limit: "1",
+    });
     const res = await fetch(
-      `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2021-01-02&endtime=${date}
-      &minlatitude=40.165460682065535&maxlatitude=42.14093947168063&
-      minlongitude=26.153955078125&maxlongitude=30.147499999999996&limit=1`
+      `https://earthquake.usgs.gov/fdsnws/event/1/query?${params}`
     );
-    return await res.json();
+    if (!res.ok) throw new Error(`USGS HTTP ${res.status}`);
+    return res.json();
   };
 
   const getEarthQuakeInfo = (feature) => {

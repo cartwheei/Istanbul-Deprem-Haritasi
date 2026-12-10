@@ -1,13 +1,7 @@
-import React from "react";
 import "./EarthQuakeInfo.css";
 
 const EarthQuakeInfo = ({ earthQuake }) => {
-  let earthquakeDate = new Date(earthQuake.time);
-  let [month, day, year] = [
-    earthquakeDate.getMonth(),
-    earthquakeDate.getDate(),
-    earthquakeDate.getFullYear(),
-  ];
+  const earthquakeDate = new Date(earthQuake.time).toLocaleDateString("tr-TR");
   return (
     <div className="earthQuakeInfo">
       <table>
@@ -18,7 +12,7 @@ const EarthQuakeInfo = ({ earthQuake }) => {
           </tr>
           <tr>
             <th>Tarih:</th>
-            <td>{`${day}/${month}/${year}`}</td>
+            <td>{earthquakeDate}</td>
           </tr>
           <tr>
             <th>Büyüklük:</th>

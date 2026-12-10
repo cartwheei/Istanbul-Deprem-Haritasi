@@ -1,19 +1,32 @@
+# İstanbul Deprem Haritası
 
-## Available Scripts
+İstanbul Büyükşehir Belediyesi'nin Anadolu Yakası mikrobölgeleme (2009) zemin etüdü verisini ve USGS'ten son depremleri gösteren harita uygulaması.
 
-In the project directory, you can run:
+Canlı: https://cartwheei.github.io/Istanbul-Deprem-Haritasi/
 
-### `npm install`
-### `npm start`
+## Geliştirme
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Gereksinim: Node.js 20.19+
 
-## About Project
+```bash
+npm install
+cp .env.example .env.local   # VITE_MAPBOX_TOKEN değerini girin
+npm run dev                  # http://localhost:3000
+```
 
-This project was created by ground survey analysis of Istanbul Metropolitan Municipality.
+Diğer komutlar: `npm run build`, `npm run preview`, `npm run lint`.
 
-USGS Earthquake api was used. (https://earthquake.usgs.gov/fdsnws/event/1/)
+## Mapbox token
 
-Live on here ; 
-https://cartwheei.github.io/Istanbul-Deprem-Haritasi/
+- Harita stili `cartwheel` Mapbox hesabına ait, token da aynı hesaptan alınmalı.
+- Sadece **public (`pk.`)** token kullanın ve Mapbox panelinden URL kısıtı ekleyin: `https://cartwheei.github.io`, `http://localhost:3000`.
+- Token'ı asla commit etmeyin: yerelde `.env.local`, yayında GitHub secret `VITE_MAPBOX_TOKEN`.
+
+## Yayınlama
+
+`master` dalına her push'ta GitHub Actions (`.github/workflows/deploy.yml`) projeyi derleyip GitHub Pages'e yayınlar.
+
+## Kaynaklar
+
+- USGS Earthquake API: https://earthquake.usgs.gov/fdsnws/event/1/
+- İBB Deprem ve Zemin İnceleme Müdürlüğü: https://depremzemin.ibb.istanbul/

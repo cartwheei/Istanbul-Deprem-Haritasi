@@ -1,4 +1,3 @@
-import { React } from "react";
 import { Accordion } from "react-bootstrap";
 import * as BsIcons from "react-icons/bs";
 import "./AboutMap.css";

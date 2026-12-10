@@ -1,4 +1,4 @@
-import React from "react";
+
 import "./HoverMenu.css";
 
 const HoverMenu = ({ hoverInfo }) => {
