@@ -162,37 +162,47 @@ def sample_cells(rgb, cells, affine, legend, tol=60, r=2):
     Dönüş: {(x_src, y_src): (sınıf|None, conf)}; conf: high (oy birliği, yeterli
     geçerli piksel), low (>=%60 çoğunluk), none.
     """
-    rgb = np.asarray(rgb).astype(float)
+    rgb = np.asarray(rgb)
     h, w = rgb.shape[:2]
     names = list(legend)
-    leg = np.array([legend[n] for n in names], float)
-    dist = np.sqrt(((rgb[:, :, None, :] - leg) ** 2).sum(3))
-    k = dist.argmin(2)
-    valid = dist.min(2) < tol
+    leg = np.array([legend[n] for n in names], np.float32)
     sx, ox, sy, oy = affine
     full = (2 * r + 1) ** 2
     out = {}
+    inside = []
+    cxs, cys = [], []
     for c in cells:
         key = (c.x_src, c.y_src)
         cx = int(round(sx * c.x_src + ox))
         cy = int(round(sy * c.y_src + oy))
-        x0, x1, y0, y1 = cx - r, cx + r + 1, cy - r, cy + r + 1
-        if x0 < 0 or y0 < 0 or x1 > w or y1 > h:
+        if cx - r < 0 or cy - r < 0 or cx + r + 1 > w or cy + r + 1 > h:
             out[key] = (None, "none")
-            continue
-        v = valid[y0:y1, x0:x1].ravel()
-        n = int(v.sum())
-        if n < 4:
-            out[key] = (None, "none")
-            continue
-        cnt = Counter(k[y0:y1, x0:x1].ravel()[v].tolist())
-        top, tc = cnt.most_common(1)[0]
-        if tc == n and n >= full // 4:
-            out[key] = (names[top], "high")
-        elif tc / n >= 0.6:
-            out[key] = (names[top], "low")
         else:
-            out[key] = (None, "none")
+            inside.append(key)
+            cxs.append(cx)
+            cys.append(cy)
+    if inside:
+        # Sadece hücre pencereleri için uzaklık hesaplanır: (n, (2r+1)^2, 3)
+        off = np.arange(-r, r + 1)
+        xx = np.array(cxs)[:, None, None] + off[None, None, :]
+        yy = np.array(cys)[:, None, None] + off[None, :, None]
+        win = rgb[yy, xx].reshape(len(inside), full, 3).astype(np.float32)
+        dist = np.sqrt(((win[:, :, None, :] - leg) ** 2).sum(3))  # (n, full, L)
+        kk = dist.argmin(2)
+        valid = dist.min(2) < tol
+        for key, kr, vr in zip(inside, kk, valid):
+            n = int(vr.sum())
+            if n < 4:
+                out[key] = (None, "none")
+                continue
+            cnt = Counter(kr[vr].tolist())
+            top, tc = cnt.most_common(1)[0]
+            if tc == n and n >= full // 4:
+                out[key] = (names[top], "high")
+            elif tc / n >= 0.6:
+                out[key] = (names[top], "low")
+            else:
+                out[key] = (None, "none")
     return out
 
 

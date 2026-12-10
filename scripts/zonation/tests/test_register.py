@@ -46,6 +46,12 @@ def test_fit_registration_recovers_known_affine():
     aff, score = fit_registration(mask, cells, init)
     for got, want in zip(aff, TRUE):
         assert got == pytest.approx(want, rel=0.005)
+    xc = np.mean([c.x_src for c in cells])
+    yc = np.mean([c.y_src for c in cells])
+    gx, gy = px_of(aff, xc, yc)
+    tx, ty = px_of(TRUE, xc, yc)
+    # draw() 8 px'lik kareleri [cx-4, cx+4) dolduruyor: piksel-merkez gerçeği -0.5 px kaymış
+    assert abs(gx - (tx - 0.5)) <= 0.5 and abs(gy - (ty - 0.5)) <= 0.5
     assert score > 0.95
 
 
@@ -110,11 +116,35 @@ def test_write_qa_writes_png(tmp_path):
     assert out.stat().st_size > 0
 
 
-def test_load_cells_real_and_missing(monkeypatch, tmp_path):
-    cells = register.load_cells("anadolu")
-    assert len(cells) > 8000 and isinstance(cells[0].x_src, float)
+def test_sample_cells_competing_classes_low_confidence():
+    cells = [Cell(0, 0, 380000.0, 4525000.0)]
+    cx, cy = (int(round(v)) for v in px_of(TRUE, 380000.0, 4525000.0))
+    img = np.full((400, 400, 3), 255, np.uint8)
+    win = np.zeros((5, 5, 3), np.uint8)
+    flat = win.reshape(25, 3)
+    flat[:15] = LEGEND["A"]
+    flat[15:25] = LEGEND["B"]
+    img[cy - 2:cy + 3, cx - 2:cx + 3] = flat.reshape(5, 5, 3)
+    res = sample_cells(img, cells, TRUE, LEGEND)
+    assert res[(380000.0, 4525000.0)] == ("A", "low")
+
+
+def test_sample_cells_off_image_is_none():
+    res = sample_cells(np.zeros((10, 10, 3), np.uint8), [Cell(0, 0, 380000.0, 4525000.0)],
+                       TRUE, LEGEND)
+    assert list(res.values()) == [(None, "none")]
+
+
+def test_load_cells_missing_and_unknown_side(monkeypatch, tmp_path):
     with pytest.raises(ValueError):
         register.load_cells("yok")
     monkeypatch.setattr(register, "OUT_DIR", tmp_path)
     with pytest.raises(FileNotFoundError, match="anadolu.py"):
         register.load_cells("anadolu")
+
+
+def test_load_cells_real():
+    if not (register.OUT_DIR / "anadolu-cells.csv").exists():
+        pytest.skip("out/anadolu-cells.csv yok")
+    cells = register.load_cells("anadolu")
+    assert len(cells) > 8000 and isinstance(cells[0].x_src, float)
