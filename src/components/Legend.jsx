@@ -28,6 +28,7 @@ const Legend = ({ showLiquefaction, onToggleLiquefaction, hidden }) => (
         {label} ({key})
       </div>
     ))}
+    <div className="legend-note">Renksiz: işaretli değil, güvenli anlamına gelmez</div>
     <div className="legend-note">Renksiz alanlarda zemin verisi yok</div>
   </div>
 );

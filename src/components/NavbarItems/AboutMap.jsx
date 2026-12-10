@@ -29,7 +29,12 @@ function AboutMap() {
             <strong>Sıvılaşma:</strong> Aynı raporlardaki sıvılaşma tehlikesi
             haritaları, Yüksek (AL), Orta (BL) ve Düşük (CL) sınıflarıyla
             gösterilir; lejanttan açıp kapatabilirsiniz. Her iki katman da
-            250 m x 250 m'lik karelerden oluşur.
+            250 m x 250 m'lik karelerden oluşur. Anadolu sıvılaşma
+            şekli raporun Tablo 13.4.5'indeki sayıdan daha az kare gösterir
+            (şekilde yaklaşık 215 AL / 345 BL / 140 CL, tabloda 358 / 374 /
+            183); Avrupa'da da hafif eksik olabilir. Bu yüzden renksiz
+            sıvılaşma alanları "haritada işaretli değil" demektir, "güvenli"
+            demek değildir.
           </p>
           <p className="ibb-map-description">
             <strong>Kapsam:</strong> Avrupa Yakası'nın kuzeyi ve çalışmaların

@@ -195,7 +195,7 @@ function Map() {
     mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13, speed: 1.2 });
   }, []);
 
-  const openCardAt = useCallback((point, place) => {
+  const openCardAt = useCallback((point, place, { minZoom } = {}) => {
     setCard({ point, place });
     // On narrow screens the card is almost as wide as the viewport, so bring
     // the point to the horizontal center, a bit below the middle, and open
@@ -203,6 +203,9 @@ function Map() {
     if (isNarrow()) {
       mapRef.current?.easeTo({
         center: point,
+        // Explicit zoom so this ease does not cancel the geocoder/geolocate
+        // camera move (which would otherwise leave the map zoomed out).
+        zoom: minZoom ? Math.max(mapRef.current.getZoom(), minZoom) : mapRef.current.getZoom(),
         offset: [0, window.innerHeight * 0.1],
         duration: 400,
       });
@@ -217,12 +220,12 @@ function Map() {
   );
 
   const onGeocoderResult = useCallback(
-    (result) => openCardAt(result.center, result.place_name),
+    (result) => openCardAt(result.center, result.place_name, { minZoom: 14 }),
     [openCardAt]
   );
 
   const onGeolocate = useCallback(
-    (e) => openCardAt([e.coords.longitude, e.coords.latitude], "Konumunuz"),
+    (e) => openCardAt([e.coords.longitude, e.coords.latitude], "Konumunuz", { minZoom: 14 }),
     [openCardAt]
   );
 

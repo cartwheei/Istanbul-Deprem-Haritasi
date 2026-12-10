@@ -42,7 +42,7 @@ describe("pgaToIntensity", () => {
   });
   it("handles the extremes without throwing", () => {
     expect(pgaToIntensity({ pga_min: 1.3, pga_max: null }).mmi).toBe("X+");
-    expect(pgaToIntensity({ pga_min: null, pga_max: 0.05 }).mmi).toBe("V");
+    expect(pgaToIntensity({ pga_min: null, pga_max: 0.05 })).toMatchObject({ mmi: "V", label: "Orta" });
   });
 });
 

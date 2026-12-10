@@ -44,7 +44,8 @@ function Liquefaction({ pga, liq, status }) {
     );
   }
   if (status.liq !== "ok") return stateText(status.liq);
-  return pga ? "Belirlenmiş sıvılaşma tehlikesi yok" : NO_GROUND_DATA;
+  if (!pga && status.pga !== "ok") return stateText(status.pga);
+  return pga ? "Haritada işaretli sıvılaşma tehlikesi yok (parsel bazlı etüt gerekir)" : NO_GROUND_DATA;
 }
 
 function Scenario({ mahalle, status }) {
@@ -88,7 +89,18 @@ const LocationCard = ({ place, pga, liq, mahalle, status }) => (
         </li>
       </ul>
     </Row>
-    <div className="location-card-source">{SOURCE_LINE}</div>
+    <div className="location-card-source">
+      <div>{SOURCE_LINE}</div>
+      {mahalle && (
+        <div>
+          Mahalle verisi: İBB Açık Veri · Sınırlar: ©{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+            OpenStreetMap katkıcıları
+          </a>{" "}
+          (ODbL)
+        </div>
+      )}
+    </div>
   </div>
 );
 

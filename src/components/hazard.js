@@ -65,7 +65,7 @@ const INTENSITY = [
   { from: 0.34, mmi: "VIII", label: "Şiddetli" },
   { from: 0.18, mmi: "VII", label: "Çok güçlü" },
   { from: 0.092, mmi: "VI", label: "Güçlü" },
-  { from: -Infinity, mmi: "V", label: "Hafif" },
+  { from: -Infinity, mmi: "V", label: "Orta" },
 ];
 
 export function pgaToIntensity({ pga_min, pga_max }) {
