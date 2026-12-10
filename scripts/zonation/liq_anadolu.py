@@ -38,6 +38,8 @@ CROSSES = [(404, 1126), (686, 1128), (969, 1131), (1252, 1131), (1534, 1136), (1
            (2100, 1142), (2382, 1144)]
 CELL = R.CELL
 SAT_MIN = 0.22
+AL_OPEN = 5  # kırmızı çekirdek açma boyutu (çizgi 2-3 px, dolu kare >=6 px)
+DOM = 0.6
 TOL = 90  # kareler bulanık (çekirdek ~(235,60,80)); lejant renginden RGB uzaklığı eşiği
 MIN_PIX = 8  # 7x7=49 pikselin ~%25'i
 REPORT = {"AL": 358, "BL": 374, "CL": 183}
@@ -84,7 +86,17 @@ def hue_class(rgb):
     k[ok & (sat >= 0.5) & ((hue < 15) | (hue >= 345))] = 0
     k[ok & (hue >= 42) & (hue < 70)] = 1
     k[ok & (hue >= 85) & (hue < 150)] = 2
-    return np.where(k < 0, 0, k), k >= 0
+    river = (sat >= 0.2) & (hue >= 150) & (hue <= 200) & (mx >= 0.3)
+    return np.where(k < 0, 0, k), k >= 0, river
+
+
+def open_k(m, k):
+    """kxk kare ile açma (k çift olabilir)."""
+    H, W = m.shape
+    e = np.pad(m, ((0, k - 1), (0, k - 1)))
+    er = np.all([e[dy:dy + H, dx:dx + W] for dy in range(k) for dx in range(k)], axis=0)
+    p = np.pad(er, ((k - 1, 0), (k - 1, 0)))
+    return np.any([p[dy:dy + H, dx:dx + W] for dy in range(k) for dx in range(k)], axis=0)
 
 
 def morph(m, k, fn):
@@ -123,7 +135,8 @@ def main():
     leg = np.array([legend[n] for n in names], float)
     dall = np.sqrt(((rgb[:, :, None, :].astype(float) - leg) ** 2).sum(3))
     d = dall
-    kidx_h, near = hue_class(rgb)
+    kidx_h, near, river = hue_class(rgb)
+    near &= ~morph(river, 3, np.any)  # dere kenarı yeşilimsi pikselleri sınıf sayılmasın
     x0, y0, x1, y1 = EXCLUDE
     near[y0:y1, x0:x1] = False
     near[:, :330] = False  # sol çerçeve dışı
@@ -200,23 +213,58 @@ def main():
     px, py = center_px(aff, x, y)
     r = 3
     kidx = kidx_h
+    # AL için katı çekirdek: ince kırmızı proje sınırı (2-3 px) 5x5 açmada yok olur, dolu kare
+    # (~7x7) kalır. Sınıflama bu maske ile yapılır; böylece sınır çizgisi AL sayılmaz.
+    al = kidx == 0
+    al_core = open_k(mask & al, AL_OPEN)
+    mask_cls = (mask & ~al) | al_core
+    n_al_line = int(((mask & al) & ~al_core).sum())
+    print("AL pixels removed as thin line:", n_al_line, "of", int((mask & al).sum()))
     cells_cls, conf_cnt = {}, Counter()
     for c, cx, cy in zip(cells, px, py):
         if cx - r < 0 or cy - r < 0 or cx + r + 1 > rgb.shape[1] or cy + r + 1 > rgb.shape[0]:
             continue
-        win_m = mask[cy - r:cy + r + 1, cx - r:cx + r + 1]
+        win_m = mask_cls[cy - r:cy + r + 1, cx - r:cx + r + 1]
         if win_m.sum() < MIN_PIX:
             continue
         cnt = np.bincount(kidx[cy - r:cy + r + 1, cx - r:cx + r + 1][win_m], minlength=3)
         top = int(cnt.argmax())
-        if cnt[top] >= MIN_PIX and cnt[top] >= 0.7 * win_m.sum():
+        if cnt[top] >= MIN_PIX and cnt[top] >= DOM * win_m.sum():
             cells_cls[(c.x_src, c.y_src)] = names[top]
             conf_cnt["high" if cnt[top] >= 30 else "low"] += 1
+    # Dere altında kalıp ince görünen AL kareleri: 4x4 çekirdekte AL baskın ve 4-komşusu zaten AL
+    # olan hücreler eklenir (izole çizgi kırıkları katı 5x5 çekirdek olmadan eklenmez).
+    n_al_core = sum(1 for v in cells_cls.values() if v == "AL")
+    al4 = open_k(mask & al, 4)
+    mask4 = (mask & ~al) | al4
+    pos = {(c.col, c.row): (c, cx, cy) for c, cx, cy in zip(cells, px, py)}
+    grown = True
+    while grown:
+        grown = False
+        for (col, row), (c, cx, cy) in pos.items():
+            key = (c.x_src, c.y_src)
+            if key in cells_cls or cx - r < 0 or cy - r < 0 or cx + r + 1 > rgb.shape[1] or cy + r + 1 > rgb.shape[0]:
+                continue
+            if not any(cells_cls.get((pos[n][0].x_src, pos[n][0].y_src)) == "AL"
+                       for n in ((col + 1, row), (col - 1, row), (col, row + 1), (col, row - 1)) if n in pos):
+                continue
+            win_m = mask4[cy - r:cy + r + 1, cx - r:cx + r + 1]
+            cnt = np.bincount(kidx[cy - r:cy + r + 1, cx - r:cx + r + 1][win_m], minlength=3)
+            if cnt[0] >= MIN_PIX and cnt[0] >= DOM * win_m.sum() and cnt.argmax() == 0:
+                cells_cls[key] = "AL"; conf_cnt["low"] += 1; grown = True
+    print("AL from 5x5 cores:", n_al_core, "after neighbour growth:", sum(1 for v in cells_cls.values() if v == "AL"))
     counts = Counter(cells_cls.values())
     print("counts", {k: counts[k] for k in names}, "report", REPORT, "confidence", dict(conf_cnt))
     for k in names:
         print(f"  {k}: {counts[k]} vs {REPORT[k]} ({100*(counts[k]-REPORT[k])/REPORT[k]:+.1f}%)")
 
+    import csv
+    with open(R.OUT_DIR / "liq-anadolu-cells.csv", "w", newline="", encoding="utf-8") as f_:
+        w_ = csv.writer(f_); w_.writerow(["x_src", "y_src", "liq", "cx", "cy"])
+        for c, cx, cy in zip(cells, px, py):
+            v_ = cells_cls.get((c.x_src, c.y_src))
+            if v_:
+                w_.writerow([c.x_src, c.y_src, v_, int(cx), int(cy)])
     meta = {
         "side": "anadolu",
         "source": "İBB Anadolu Yakası Mikrobölgeleme (2009), Cilt 2 s.123, Şekil 13.4.10",
