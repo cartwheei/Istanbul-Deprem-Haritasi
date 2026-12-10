@@ -14,3 +14,10 @@ coverage/
 # misc
 .DS_Store
 npm-debug.log*
+
+# Kaynak PDF ve görseller (büyük dosyalar, git dışı)
+kaynaklar/
+
+# Bölgeleme betiklerinin kontrol çıktıları
+scripts/zonation/out/
+.venv-zonation/

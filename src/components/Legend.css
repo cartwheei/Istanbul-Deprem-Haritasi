@@ -15,11 +15,18 @@
 }
 
 .legend div span {
-  border-radius: 70%;
   display: inline-block;
-  height: 1.5vh;
-  margin-right: 1vw;
-  width: 1.5vw;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.3);
+  vertical-align: middle;
+}
+
+.legend .legend-note {
+  margin-top: 4px;
+  font-size: 0.75em;
+  color: #555;
 }
 
 h4 {
