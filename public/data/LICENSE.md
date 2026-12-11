@@ -8,13 +8,13 @@ Each file's source and terms are listed below.
 
 ## `mahalle-sinirlari.geojson`
 
-İstanbul mahalle sınırları; her mahalle için ilçe adı, mahalle adı ve UAVT kodu.
+İstanbul mahalle sınırları. Her mahalle için ilçe adı, mahalle adı ve UAVT kodu içerir.
 
 - **Lisans: [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/)**
 - Sınırlar © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright),
   Overpass API ile alınmış, İBB mahalle listesine eşlenmiş ve sadeleştirilmiştir.
   OpenStreetMap'ten türetildiği için bu dosya da ODbL ile paylaşılır: kaynağı
-  belirterek kullanabilir, değiştirebilir ve dağıtabilirsiniz; türettiğiniz veri
+  belirterek kullanabilir, değiştirebilir ve dağıtabilirsiniz. Türettiğiniz veri
   tabanını herkese açık kullanırsanız onu da ODbL ile paylaşmanız gerekir.
 - Mahalle adları ve UAVT kodları: [İBB Açık Veri Portalı](https://data.ibb.gov.tr/dataset/c13514d9-86b1-4b83-a9b9-1a15cb5f254c),
   İstanbul Büyükşehir Belediyesi Açık Veri Lisansı.
@@ -33,11 +33,11 @@ En büyük yer ivmesi (PGA) ve sıvılaşma tehlikesi sınıfları, 250 m × 250
   Mikrobölgeleme Raporu (2007). Şekil ve sayfa numaraları her dosyanın
   `metadata.source` alanında ve `scripts/zonation/SOURCES.md` içindedir.
 - Bu dosyalar rapor şekillerinden `scripts/zonation/` betikleriyle
-  sayısallaştırılmıştır. Özgün verinin hakları **İBB'ye aittir**; bu proje
+  sayısallaştırılmıştır. Özgün verinin hakları **İBB'ye aittir**. Bu proje
   bu veriler için bir lisans vermez. Kaynak gösterilerek, kamuyu bilgilendirme
   amacıyla sunulmaktadır. Yeniden kullanmadan önce İBB'nin koşullarını
   kontrol edin.
-- Sayısallaştırma kaynaklı hatalar olabilir; resmî değerler için özgün raporlara
+- Sayısallaştırma kaynaklı hatalar olabilir. Resmî değerler için özgün raporlara
   başvurun.
 
 Rights to the underlying data belong to the Istanbul Metropolitan Municipality

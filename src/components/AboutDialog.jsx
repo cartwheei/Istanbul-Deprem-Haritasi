@@ -38,15 +38,15 @@ function AboutDialog({ open, onClose }) {
         <p>
           Harita, büyük bir depremde zeminin ne kadar sarsılacağını gösterir. Ölçü, en büyük yer ivmesidir (PGA, g
           cinsinden) ve 475 yıllık dönüş periyoduna, yani 50 yıl içinde aşılma olasılığı %10 olan sarsıntıya
-          karşılık gelir. Harita zemini gösterir; binaların dayanıklılığı hakkında bilgi vermez ve parsel bazlı
-          zemin etüdünün yerini tutmaz.
+          karşılık gelir. Harita yalnızca zemini gösterir. Binaların dayanıklılığı hakkında bilgi vermez ve parsel
+          bazlı zemin etüdünün yerini tutmaz.
         </p>
 
         <h3>Kaynak</h3>
         <p>
           Veriler, İBB Deprem ve Zemin İnceleme Müdürlüğü'nün Anadolu Yakası (2009) ve Avrupa Yakası Güneyi (2007)
           Mikrobölgeleme raporlarındaki PGA haritalarından sayısallaştırılmıştır. 475 yıllık esas Avrupa raporunda
-          açıkça belirtilir; Anadolu raporunda aynı yöntem ve danışman (OYO) kullanıldığı için aynı esas kabul
+          açıkça belirtilir. Anadolu raporunda aynı yöntem ve danışman (OYO) kullanıldığı için aynı esas kabul
           edilmiştir. Değerler 250 m × 250 m'lik kareler hâlinde verilir. Sonuç kartındaki hissedilme düzeyi (MMI),
           PGA değerinden Wald ve diğerleri (1999) dönüşümüyle hesaplanan bir tahmindir.
         </p>
@@ -56,7 +56,7 @@ function AboutDialog({ open, onClose }) {
           İBB raporlarındaki yer ivmesi ve sıvılaşma haritaları yalnızca görüntü olarak yayımlanmıştır. Bu
           haritalar sayısallaştırıldı: her 250 m'lik karenin rengi okunarak sınıfı belirlendi, kareler raporun
           koordinat sistemine göre haritadaki gerçek konumlarına yerleştirildi ve aynı sınıftaki komşu kareler
-          birleştirildi. Sonuç, sayısallaştırma kaynaklı küçük hatalar içerebilir; resmî değerler için özgün
+          birleştirildi. Sonuç, sayısallaştırma kaynaklı küçük hatalar içerebilir. Resmî değerler için özgün
           raporlara başvurulmalıdır. Mahalle sınırları OpenStreetMap'ten alınarak İBB'nin mahalle listesiyle
           eşleştirildi.
         </p>
@@ -65,20 +65,20 @@ function AboutDialog({ open, onClose }) {
         <p>
           Aynı raporlardaki sıvılaşma tehlikesi haritalarına dayanır ve üç sınıfla gösterilir: Yüksek (AL), Orta
           (BL) ve Düşük (CL). Renk koyulaştıkça tehlike artar. Rapor şekilleri, rapor tablolarındakinden daha az
-          kare içerir; bu nedenle işaretlenmemiş bir alan güvenli olarak değerlendirilmemelidir.
+          kare içerir. Bu nedenle işaretlenmemiş bir alan güvenli olarak değerlendirilmemelidir.
         </p>
 
         <h3>Kapsam</h3>
         <p>
-          Avrupa Yakası'nın kuzeyi ve çalışma alanları dışında kalan bölgeler için zemin verisi bulunmamaktadır;
-          bu bölgeler haritada renksiz görünür. Renksiz alan, düşük tehlike veya güvenli bölge anlamına gelmez.
+          Avrupa Yakası'nın kuzeyi ve çalışma alanları dışında kalan bölgeler için zemin verisi bulunmamaktadır.
+          Bu bölgeler haritada renksiz görünür. Renksiz alan, düşük tehlike veya güvenli bölge anlamına gelmez.
           Veriler 2007 ve 2009 yıllarına aittir.
         </p>
 
         <h3>Son depremler</h3>
         <p>
           Marmara bölgesindeki son 30 günün kayıtları USGS deprem kataloğundan alınır. USGS küçük depremlerin
-          çoğunu yayımlamaz; tam liste için AFAD ve Kandilli Rasathanesi kaynaklarına başvurabilirsiniz.
+          çoğunu yayımlamaz. Tam liste için AFAD ve Kandilli Rasathanesi kaynaklarına başvurabilirsiniz.
         </p>
 
         <ul className="about-links">

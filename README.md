@@ -10,7 +10,7 @@ depremleri (USGS) gösteren ücretsiz harita.
 
 > Harita **zemini** gösterir, binanızı değil. Veri 2007/2009 tarihlidir, Anadolu
 > Yakası ve Avrupa Yakası Güneyi'ni kapsar (Avrupa kuzeyi kapsam dışı), 250 m
-> çözünürlüktedir; parsel bazlı zemin etüdünün yerini tutmaz.
+> çözünürlüktedir. Parsel bazlı zemin etüdünün yerini tutmaz.
 
 ### Çalıştırma
 
@@ -22,7 +22,7 @@ npm run dev                  # http://localhost:3000
 
 - Node.js 22.12+
 - Token: `cartwheel` Mapbox hesabından, URL kısıtlı **public (`pk.`)** token.
-  Commit etmeyin; yayında GitHub secret `VITE_MAPBOX_TOKEN` kullanılır.
+  Commit etmeyin. Yayında GitHub secret `VITE_MAPBOX_TOKEN` kullanılır.
 - `master`'a her push GitHub Actions ile GitHub Pages'e yayınlanır.
 - Bölgeleme GeoJSON'u (`public/data/`) rapor şekillerinden `scripts/zonation/`
   betikleriyle üretilir. Kaynak PDF'ler `kaynaklar/` altındadır ve git dışında tutulur.
@@ -45,9 +45,9 @@ public Mapbox token, then `npm run dev`. Requires Node.js 22.12+.
 - Yer sarsıntısı (PGA) ve sıvılaşma tehlikesi: İBB Deprem ve Zemin İnceleme
   Müdürlüğü mikrobölgeleme raporları – Anadolu Yakası (2009), Avrupa Yakası Güneyi (2007),
   250 m kare: https://depremzemin.ibb.istanbul/ (475 yıllık / 50 yılda %10 esası Avrupa
-  raporunda açıkça belirtilir; Anadolu için aynı yöntem ve danışman (OYO) nedeniyle varsayılmıştır)
-- Mahalle sınırları: © OpenStreetMap katkıcıları (ODbL); mahalle adları ve UAVT kodları:
-  İBB Açık Veri Portalı (İBB Açık Veri Lisansı): https://data.ibb.gov.tr/
+  raporunda açıkça belirtilir. Anadolu için aynı yöntem ve danışman (OYO) nedeniyle varsayılmıştır.)
+- Mahalle sınırları: © OpenStreetMap katkıcıları (ODbL)
+- Mahalle adları ve UAVT kodları: İBB Açık Veri Portalı (İBB Açık Veri Lisansı): https://data.ibb.gov.tr/
 - Altlık harita: © Mapbox © OpenStreetMap
 - PGA'dan hissedilme şiddeti (MMI) dönüşümü: Wald ve ark. 1999
 - USGS Earthquake API: https://earthquake.usgs.gov/fdsnws/event/1/
