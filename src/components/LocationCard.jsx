@@ -57,8 +57,8 @@ function GroundAnswer({ pga, liq, status }) {
       </p>
       <Action />
       <p className="answer-source">
-        Kaynak: {study ? `${study.title} Raporu (${study.year})` : "İBB mikrobölgeleme raporları"}. 475 yıllık dönüş
-        periyodu, 250 m çözünürlük. Bina dayanıklılığı hakkında bilgi vermez.
+        Kaynak: {study ? `${study.title} Raporu (${study.year})` : "İBB mikrobölgeleme raporları"}. Değerler 475
+        yıllık dönüş periyoduna ve 250 m çözünürlüğe göredir; binaların dayanıklılığı hakkında bilgi vermez.
       </p>
     </>
   );

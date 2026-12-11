@@ -36,7 +36,7 @@ function AboutDialog({ open, onClose }) {
 
         <h3>Harita neyi gösterir?</h3>
         <p>
-          Büyük bir depremde zeminin ne kadar sarsılacağını gösterir. Ölçü, en büyük yer ivmesidir (PGA, g
+          Harita, büyük bir depremde zeminin ne kadar sarsılacağını gösterir. Ölçü, en büyük yer ivmesidir (PGA, g
           cinsinden) ve 475 yıllık dönüş periyoduna, yani 50 yıl içinde aşılma olasılığı %10 olan sarsıntıya
           karşılık gelir. Harita zemini gösterir; binaların dayanıklılığı hakkında bilgi vermez ve parsel bazlı
           zemin etüdünün yerini tutmaz.
