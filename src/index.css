@@ -29,6 +29,12 @@
   --dots-bl: radial-gradient(#16202b 0.95px, transparent 1.15px) 0 0 / 6px 6px;
   --dots-cl: radial-gradient(#16202b 0.85px, transparent 1.05px) 0 0 / 9px 9px;
   --shadow: 0 10px 30px rgba(28, 28, 30, 0.16), 0 2px 6px rgba(28, 28, 30, 0.08);
+  /* Type scale: three steps for all UI text, plus one for the dialog title.
+     Hierarchy inside a step comes from weight and colour, not new sizes. */
+  --fs-sm: 0.75rem; /* 12px: secondary notes, sources, legend detail */
+  --fs-base: 0.875rem; /* 14px: all body text, inputs, buttons */
+  --fs-lg: 1.125rem; /* 18px: the answer, magnitudes */
+  --fs-xl: 1.25rem; /* 20px: dialog title only */
   --radius: 16px;
   --radius-sm: 10px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -50,6 +56,8 @@ body {
 
 body {
   font-family: "Manrope", system-ui, sans-serif;
+  font-size: var(--fs-base);
+  line-height: 1.4;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;

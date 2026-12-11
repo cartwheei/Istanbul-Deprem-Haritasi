@@ -42,12 +42,12 @@
 
 .chip b {
   grid-row: span 2;
-  font-size: 1.0625rem;
+  font-size: var(--fs-lg);
   font-weight: 800;
 }
 
 .chip span {
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -55,7 +55,7 @@
 }
 
 .chip time {
-  font-size: 0.6875rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 

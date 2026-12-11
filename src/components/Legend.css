@@ -7,7 +7,7 @@
   background: var(--paper);
   border-radius: 12px;
   box-shadow: var(--shadow);
-  font-size: 0.8125rem;
+  font-size: var(--fs-sm);
 }
 
 .legend-head {
@@ -19,7 +19,7 @@
   background: transparent;
   padding: 0.625rem 0.75rem;
   font-weight: 800;
-  font-size: 0.8125rem;
+  font-size: var(--fs-base);
   cursor: pointer;
   border-radius: 12px;
 }
@@ -53,7 +53,7 @@
 .legend-label small {
   font-weight: 500;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
 }
 
 .legend-ramp {
@@ -65,7 +65,7 @@
 .legend-ticks {
   display: flex;
   justify-content: space-between;
-  font-size: 0.6875rem;
+  font-size: var(--fs-sm);
   color: var(--muted);
   margin-top: 0.25rem;
 }
@@ -79,7 +79,7 @@
   padding: 0.45rem 0.5rem;
   border-radius: 8px;
   background: var(--fill);
-  font-size: 0.875rem;
+  font-size: var(--fs-base);
   font-weight: 800;
   cursor: pointer;
   transition: background-color 0.2s var(--ease-out);
@@ -144,12 +144,12 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
 }
 
 .legend-nodata {
   margin: 0.5rem 0 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -187,7 +187,7 @@
   background: transparent;
   border-radius: 6px;
   padding: 0.3rem 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--ink-2);
   cursor: pointer;

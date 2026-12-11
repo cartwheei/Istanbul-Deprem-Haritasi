@@ -70,7 +70,7 @@ const DATA_EXTENT = [
 const overlayInsets = () =>
   isNarrow()
     ? { top: 64, bottom: Math.round(window.innerHeight * 0.3), left: 16, right: 16 }
-    : { top: 24, bottom: 24, left: 352, right: 248 };
+    : { top: 24, bottom: 24, left: 384, right: 248 };
 // Shift a flyTo target so it lands in the free part of the screen.
 const freeAreaOffset = () => {
   const p = overlayInsets();
