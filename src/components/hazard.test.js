@@ -6,7 +6,10 @@ import {
   findFeatureAt,
   formatPga,
   liqFillLayer,
+  noDataLayer,
   liqLineLayer,
+  markGroundCoverage,
+  opacityFrom,
   pgaFillLayer,
   pgaToIntensity,
 } from "./hazard.js";
@@ -81,11 +84,37 @@ describe("constants", () => {
   it("exposes layer ids and styling", () => {
     expect(pgaFillLayer.id).toBe("pga-fill");
     expect(liqFillLayer.id).toBe("liq-fill");
+    expect(noDataLayer.paint["fill-pattern"]).toBe("no-data-hatch");
+    expect(liqFillLayer.paint["fill-color"].slice(0, 2)).toEqual(["match", ["get", "liq"]]);
     expect(liqLineLayer.id).toBe("liq-line");
+    expect(pgaFillLayer.paint["fill-opacity"]).toBe(0.6);
     expect(pgaFillLayer.paint["fill-color"].slice(0, 3)).toEqual(["interpolate", ["linear"], ["get", "pga_rep"]]);
     expect(PGA_RAMP).toHaveLength(5);
-    expect(LIQ_CLASSES.AL).toEqual({ label: "Yüksek", color: "#08519c" });
+    expect(LIQ_CLASSES.AL).toEqual({ label: "Yüksek", color: "#1F4E79" });
     expect(DATA_FILES.mahalle).toBe("mahalle-senaryo.geojson");
     expect(DATA_FILES.pga.avrupa).toBe("pga-avrupa.geojson");
+  });
+});
+
+describe("opacityFrom", () => {
+  it("turns transparency percent into opacity", () => {
+    expect(opacityFrom(40)).toBe(0.6);
+    expect(opacityFrom(0)).toBe(1);
+    expect(opacityFrom(100)).toBe(0);
+  });
+});
+
+describe("markGroundCoverage", () => {
+  const sq = (x) => [[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]];
+  const pga = [{ features: [{ properties: { pga_rep: 0.5 }, geometry: { type: "Polygon", coordinates: [sq(0)] } }] }];
+  const mahalle = {
+    features: [
+      { properties: { uavt: "in" }, geometry: { type: "Polygon", coordinates: [sq(0)] } },
+      { properties: { uavt: "out" }, geometry: { type: "MultiPolygon", coordinates: [[sq(5)]] } },
+    ],
+  };
+  it("flags mahalle with and without ground data", () => {
+    const out = markGroundCoverage(mahalle, pga).features.map((f) => [f.properties.uavt, f.properties.hasGround]);
+    expect(out).toEqual([["in", true], ["out", false]]);
   });
 });

@@ -1,107 +1,100 @@
 import { LIQ_CLASSES, formatPga, pgaToIntensity } from "./hazard";
-import { LINKS, SOURCE_LINE, scenarioSummary } from "./locationData";
+import { LINKS, STUDIES, titleCaseTr } from "./locationData";
+import { ExternalIcon } from "./icons";
 import "./LocationCard.css";
 
-const NO_GROUND_DATA = "Bu bölge için zemin verisi yok";
+const stateText = (state) =>
+  state === "loading" ? "Zemin verisi yükleniyor…" : "Zemin verisi yüklenemedi. Sayfayı yenileyip tekrar dene.";
 
-function Row({ label, children }) {
+function Scale({ pga }) {
+  const lo = pga.pga_min ?? 0.2;
+  const hi = pga.pga_max ?? 1.0;
+  const left = Math.max(0, ((lo - 0.2) / 0.8) * 100);
+  const right = Math.min(100, ((hi - 0.2) / 0.8) * 100);
   return (
-    <div className="location-card-row">
-      <div className="location-card-label">{label}</div>
-      <div>{children}</div>
+    <div className="ramp" aria-hidden="true">
+      <span className="ramp-range" style={{ left: `${left}%`, width: `${right - left}%` }} />
     </div>
   );
 }
 
-function stateText(state) {
-  return state === "loading" ? "Yükleniyor…" : "Veri yüklenemedi";
-}
-
-function GroundShaking({ pga, status }) {
-  if (pga) {
-    const { label, mmi, qualifier } = pgaToIntensity(pga);
-    return (
-      <>
-        <strong>{formatPga(pga)}</strong>
-        <div className="location-card-sub">
-          yaklaşık hissedilme: {label} (MMI {mmi}
-          {qualifier ? ` ${qualifier}` : ""}) · Wald ve ark. 1999 dönüşümüyle tahmini
-        </div>
-      </>
-    );
-  }
-  return status.pga === "ok" ? NO_GROUND_DATA : stateText(status.pga);
-}
-
-function Liquefaction({ pga, liq, status }) {
+function Liquefaction({ liq, status }) {
   if (liq) {
     const cls = LIQ_CLASSES[liq.liq];
     return (
       <>
-        <span className="location-card-swatch" style={{ backgroundColor: cls?.color }} />
-        <strong>{cls ? `${cls.label} (${liq.liq})` : liq.liq}</strong>
+        <i className="answer-swatch" style={{ background: cls?.color }} aria-hidden="true" />
+        {cls ? `${cls.label} (${liq.liq})` : liq.liq}
       </>
     );
   }
-  if (status.liq !== "ok") return stateText(status.liq);
-  if (!pga && status.pga !== "ok") return stateText(status.pga);
-  return pga ? "Haritada işaretli sıvılaşma tehlikesi yok (parsel bazlı etüt gerekir)" : NO_GROUND_DATA;
+  if (status.liq === "loading") return "yükleniyor…";
+  if (status.liq === "error") return "yüklenemedi";
+  return "haritada işaretli değil";
 }
 
-function Scenario({ mahalle, status }) {
-  if (!mahalle) {
-    return status.mahalle === "ok" ? "Bu nokta için mahalle verisi yok" : stateText(status.mahalle);
-  }
-  const s = scenarioSummary(mahalle);
+const Action = () => (
+  <a className="answer-action" href={LINKS.assembly} target="_blank" rel="noreferrer">
+    Konumuma göre toplanma alanı sorgula <ExternalIcon />
+  </a>
+);
+
+function GroundAnswer({ pga, liq, status }) {
+  const { label, mmi, qualifier } = pgaToIntensity(pga);
+  const study = STUDIES[pga.side];
   return (
     <>
-      <div className="location-card-sub">{s.title}</div>
-      <div>Ağır/çok ağır hasarlı bina: <strong>{s.buildings}</strong></div>
-      <div>Can kaybı: <strong>{s.casualties}</strong></div>
-      <div>Geçici barınma: <strong>{s.shelter}</strong></div>
+      <p className="answer-line">
+        <span className="answer-felt">{label} sarsıntı</span>
+        <span className="answer-measure">
+          {formatPga(pga)} · MMI {mmi}
+          {qualifier ? ` ${qualifier}` : ""}
+        </span>
+      </p>
+      <Scale pga={pga} />
+      <p className="answer-liq">
+        Sıvılaşma: <Liquefaction liq={liq} status={status} />
+      </p>
+      <Action />
+      <p className="answer-source">
+        {study ? `${study.title} (${study.year})` : "İBB mikrobölgeleme"} · 475 yıllık tehlike · 250 m kare.
+        Zemini gösterir, binayı değil.
+      </p>
     </>
   );
 }
 
-const LocationCard = ({ place, pga, liq, mahalle, status }) => (
-  <div className="location-card">
-    {place && <div className="location-card-place">{place}</div>}
-    <Row label="Zemin sarsıntısı">
-      <GroundShaking pga={pga} status={status} />
-    </Row>
-    <Row label="Sıvılaşma">
-      <Liquefaction pga={pga} liq={liq} status={status} />
-    </Row>
-    <Row label="Mahalle (7,5 Mw gece senaryosu)">
-      <Scenario mahalle={mahalle} status={status} />
-    </Row>
-    <Row label="Ne yapmalıyım?">
-      <ul className="location-card-links">
-        <li>
-          <a href={LINKS.assembly} target="_blank" rel="noreferrer">
-            Toplanma alanımı sorgula
-          </a>
-        </li>
-        <li>
-          <a href={LINKS.riskyBuilding} target="_blank" rel="noreferrer">
-            Riskli yapı tespiti başvurusu
-          </a>
-        </li>
-      </ul>
-    </Row>
-    <div className="location-card-source">
-      <div>{SOURCE_LINE}</div>
-      {mahalle && (
-        <div>
-          Mahalle verisi: İBB Açık Veri · Sınırlar: ©{" "}
-          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
-            OpenStreetMap katkıcıları
-          </a>{" "}
-          (ODbL)
-        </div>
+function NoGroundData() {
+  return (
+    <>
+      <p className="answer-nodata">
+        <strong>Zemin sarsıntısı verisi yok.</strong> Bu, sarsıntının düşük olacağı anlamına gelmez.
+      </p>
+      <Action />
+    </>
+  );
+}
+
+const LocationCard = ({ place, pga, liq, mahalle, status }) => {
+  const title = mahalle ? `${titleCaseTr(mahalle.mahalle)} Mahallesi` : place || "Seçilen nokta";
+  const side = pga ? STUDIES[pga.side]?.side : null;
+  const where = mahalle ? [titleCaseTr(mahalle.ilce), side].filter(Boolean).join(" · ") : null;
+  return (
+    <div className="answer">
+      <p className="answer-place">
+        <strong>{title}</strong>
+        {where && <span> · {where}</span>}
+        {!mahalle && status.mahalle === "ok" && <span> · İstanbul mahalle sınırları dışında</span>}
+      </p>
+      {pga ? (
+        <GroundAnswer pga={pga} liq={liq} status={status} />
+      ) : status.pga === "ok" ? (
+        <NoGroundData />
+      ) : (
+        <p className="answer-state" role="status">{stateText(status.pga)}</p>
       )}
     </div>
-  </div>
-);
+  );
+};
 
 export default LocationCard;

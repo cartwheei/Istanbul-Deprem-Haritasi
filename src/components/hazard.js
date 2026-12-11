@@ -7,47 +7,98 @@ export const DATA_FILES = {
   mahalle: "mahalle-senaryo.geojson",
 };
 
-// [PGA in g, color]
+// [PGA in g, color]: one warm sequential ramp, light to dark, read as
+// "stronger shaking". No traffic-light hues; lightness alone carries order.
 export const PGA_RAMP = [
-  [0.2, "#ffffb2"],
-  [0.4, "#fecc5c"],
-  [0.6, "#fd8d3c"],
-  [0.8, "#f03b20"],
-  [1.0, "#bd0026"],
+  [0.2, "#F6EBC8"],
+  [0.4, "#EDC27A"],
+  [0.6, "#D98A45"],
+  [0.8, "#B0503A"],
+  [1.0, "#6B2438"],
 ];
 
+// Liquefaction uses blues, a hue family the warm PGA ramp never touches, so
+// the two hazards stay apart even where they overlap. Darker = higher.
 export const LIQ_CLASSES = {
-  AL: { label: "Yüksek", color: "#08519c" },
-  BL: { label: "Orta", color: "#3182bd" },
-  CL: { label: "Düşük", color: "#9ecae1" },
+  AL: { label: "Yüksek", color: "#1F4E79" },
+  BL: { label: "Orta", color: "#3F7FB6" },
+  CL: { label: "Düşük", color: "#8DB9DD" },
 };
 
-const liqColorExpr = [
-  "match",
-  ["get", "liq"],
-  ...Object.entries(LIQ_CLASSES).flatMap(([k, { color }]) => [k, color]),
-  "#cccccc",
-];
+export const BASEMAPS = {
+  sade: { label: "Sade", style: "mapbox://styles/mapbox/light-v11" },
+  sokak: { label: "Sokak", style: "mapbox://styles/mapbox/streets-v12" },
+  uydu: { label: "Uydu", style: "mapbox://styles/mapbox/satellite-streets-v12" },
+};
+
+export const NO_DATA_PATTERN = "no-data-hatch";
+
+// Default analysis-layer transparency (0–100). 40 means 60 % opaque.
+export const DEFAULT_TRANSPARENCY = 40;
+export const opacityFrom = (transparency) => Math.round(100 - transparency) / 100;
 
 export const pgaFillLayer = {
   id: "pga-fill",
   type: "fill",
   paint: {
     "fill-color": ["interpolate", ["linear"], ["get", "pga_rep"], ...PGA_RAMP.flat()],
-    "fill-opacity": 0.55,
+    "fill-opacity": opacityFrom(DEFAULT_TRANSPARENCY),
   },
 };
+
+const liqColor = ["match", ["get", "liq"], ...Object.entries(LIQ_CLASSES).flatMap(([k, { color }]) => [k, color]), "#8DB9DD"];
 
 export const liqFillLayer = {
   id: "liq-fill",
   type: "fill",
-  paint: { "fill-color": liqColorExpr, "fill-opacity": 0.35 },
+  paint: { "fill-color": liqColor, "fill-opacity": opacityFrom(DEFAULT_TRANSPARENCY) },
 };
 
 export const liqLineLayer = {
   id: "liq-line",
   type: "line",
-  paint: { "line-color": liqColorExpr, "line-width": 1.2, "line-opacity": 0.9 },
+  paint: { "line-color": liqColor, "line-width": 1.2, "line-opacity": 0.95 },
+};
+
+// Mahalle polygons cover all of Istanbul; drawn under the hazard layers they
+// mark every place without ground data with a hatch, never as "low".
+// Only mahalle without any ground data get the hatch (see markGroundCoverage).
+export const noDataLayer = {
+  id: "no-data",
+  type: "fill",
+  filter: ["!", ["get", "hasGround"]],
+  paint: { "fill-pattern": NO_DATA_PATTERN },
+};
+
+// Sample a mahalle at its bbox centre and along its outer ring; if any sample
+// falls inside a PGA polygon the mahalle counts as covered.
+export function markGroundCoverage(mahalleFc, pgaCollections) {
+  const features = (mahalleFc?.features ?? []).map((f) => {
+    const outer = (f.geometry.type === "Polygon" ? f.geometry.coordinates : f.geometry.coordinates[0])[0];
+    const xs = outer.map((c) => c[0]);
+    const ys = outer.map((c) => c[1]);
+    const samples = [[(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]];
+    const step = Math.max(1, Math.floor(outer.length / 8));
+    for (let i = 0; i < outer.length; i += step) samples.push(outer[i]);
+    const hasGround = samples.some((p) => findFeatureAt(pgaCollections, p));
+    return { ...f, properties: { ...f.properties, hasGround } };
+  });
+  return { type: "FeatureCollection", features };
+}
+
+export const mahalleLineLayer = {
+  id: "mahalle-line",
+  type: "line",
+  minzoom: 10.5,
+  paint: { "line-color": "#FFFFFF", "line-opacity": 0.7, "line-width": 0.6 },
+};
+
+export const selectionLayers = (key) => {
+  const filter = ["==", ["get", "uavt"], key ?? ""];
+  return [
+    { id: "selection-halo", type: "line", filter, paint: { "line-color": "#FFFFFF", "line-width": 5 } },
+    { id: "selection-line", type: "line", filter, paint: { "line-color": "#141414", "line-width": 2 } },
+  ];
 };
 
 const trComma = (n) => String(n).replace(".", ",");

@@ -1,0 +1,136 @@
+.panel {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 2;
+  width: 20rem;
+  max-height: calc(100dvh - 5.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 0.625rem 0.75rem 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: #cfcac3 transparent;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.panel-head h1 {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.panel-about {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  margin-right: -0.25rem;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.panel-about:hover {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.panel-about .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* Geocoder, themed from the palette */
+.search .mapboxgl-ctrl-geocoder {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  box-shadow: none;
+  background: var(--fill);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.search .mapboxgl-ctrl-geocoder:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.search .mapboxgl-ctrl-geocoder--input {
+  height: 2.375rem;
+  padding: 0 2.25rem 0 2.25rem;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  caret-color: var(--ink);
+}
+
+.search .mapboxgl-ctrl-geocoder--input:focus {
+  outline: none;
+  color: var(--ink);
+}
+
+.search .mapboxgl-ctrl-geocoder--input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.search .mapboxgl-ctrl-geocoder--icon-search {
+  top: 0.55rem;
+  left: 0.6rem;
+  fill: var(--ink);
+}
+
+.search .mapboxgl-ctrl-geocoder--button {
+  background: transparent;
+  top: 0.35rem;
+  right: 0.4rem;
+}
+
+.search .mapboxgl-ctrl-geocoder .suggestions {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+}
+
+.search .mapboxgl-ctrl-geocoder .suggestions > .active > a,
+.search .mapboxgl-ctrl-geocoder .suggestions > li > a:hover {
+  background: var(--fill);
+}
+
+.answer-intro {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+@media (max-width: 700px) {
+  .panel {
+    left: 0.5rem;
+    right: 0.5rem;
+    top: auto;
+    bottom: 0.5rem;
+    width: auto;
+    max-height: 40dvh;
+    padding: 0.5rem 0.625rem 0.625rem;
+  }
+
+  .answer-intro {
+    display: none;
+  }
+}

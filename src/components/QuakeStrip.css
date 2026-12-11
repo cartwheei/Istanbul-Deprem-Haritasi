@@ -1,0 +1,89 @@
+.strip {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+
+.strip > * {
+  pointer-events: auto;
+}
+
+.strip-empty {
+  background: var(--paper);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+  margin: 0 auto 0 0;
+}
+
+.chip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: baseline;
+  flex: 0 0 auto;
+  max-width: 15rem;
+  background: var(--paper);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 0.4375rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.chip:hover {
+  background: var(--fill);
+}
+
+.chip[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink), var(--shadow);
+}
+
+.chip b {
+  grid-row: span 2;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.chip span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip time {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.chip.is-today time {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.chip-retry .icon {
+  grid-row: span 2;
+  align-self: center;
+}
+
+@media (max-width: 700px) {
+  .strip {
+    left: 0.5rem;
+    right: 0.5rem;
+    top: 0.5rem;
+    bottom: auto;
+  }
+}

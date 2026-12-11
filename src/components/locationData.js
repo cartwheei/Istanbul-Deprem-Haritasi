@@ -1,13 +1,16 @@
 // Pure helpers that assemble the location card data from the loaded datasets.
 import { findFeatureAt } from "./hazard.js";
 
-export const SOURCE_LINE =
-  "İBB Mikrobölgeleme (Anadolu 2009 / Avrupa Güneyi 2007) · 250 m kare · parsel bazlı zemin etüdünün yerini tutmaz";
+// The study behind each side's PGA layer, cited on the answer card.
+export const STUDIES = {
+  anadolu: { side: "Anadolu Yakası", title: "İBB Anadolu Yakası Mikrobölgeleme", year: 2009, figure: "Şekil 13.5.23" },
+  avrupa: { side: "Avrupa Yakası", title: "İBB Avrupa Yakası Güneyi Mikrobölgeleme", year: 2007, figure: "Şekil 8.3.2.1.7" },
+};
 
 export const LINKS = {
   assembly:
     "https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama",
-  riskyBuilding: "https://www.turkiye.gov.tr/csb-riskli-yapi-tespiti-4609",
+  ibb: "https://depremzemin.ibb.istanbul/",
 };
 
 // "CAFERAĞA" -> "Caferağa", "KÜÇÜKÇEKMECE" -> "Küçükçekmece"; handles dotted/dotless i.
@@ -47,19 +50,5 @@ export function lookupAt(point, files) {
       liq: datasetStatus(files.liq.map((f) => f.state), liq),
       mahalle: datasetStatus(files.mahalle.map((f) => f.state), mahalle),
     },
-  };
-}
-
-const fmt = (n) => Number(n).toLocaleString("tr");
-
-export function scenarioSummary(m) {
-  const heavy = (m.agir ?? 0) + (m.cok_agir ?? 0);
-  const total = m.bina_sayisi;
-  const pct = total > 0 ? ` (%${((heavy / total) * 100).toLocaleString("tr", { maximumFractionDigits: 1 })})` : "";
-  return {
-    title: `${titleCaseTr(m.mahalle)}, ${titleCaseTr(m.ilce)}`,
-    buildings: total > 0 ? `${fmt(heavy)} / ${fmt(total)}${pct}` : fmt(heavy),
-    casualties: fmt(m.can_kaybi ?? 0),
-    shelter: fmt(m.gecici_barinma ?? 0),
   };
 }

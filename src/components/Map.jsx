@@ -3,38 +3,38 @@ import { createPortal } from "react-dom";
 import MapGL, {
   Source,
   Layer,
+  Marker,
   Popup,
   NavigationControl,
-  FullscreenControl,
   ScaleControl,
   GeolocateControl,
+  AttributionControl,
   useControl,
 } from "react-map-gl/mapbox";
-import mapboxgl from "mapbox-gl";
-import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
-import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
-import { Button } from "react-bootstrap";
-import { GiHamburgerMenu } from "react-icons/gi";
-import { FaGlobe } from "react-icons/fa";
+import AnswerPanel from "./AnswerPanel";
 import Legend from "./Legend";
-import Navbar from "./Navbar";
-import Pins from "./Pins";
-import LocationCard from "./LocationCard";
+import QuakeStrip from "./QuakeStrip";
+import AboutDialog from "./AboutDialog";
+import { ResetIcon } from "./icons";
 import {
-  anadolu_geojson_line,
-  anadolu_geojson_name,
-  anadolu_geojson_polygon,
-} from "./LayerData";
-import { geojson } from "./anadolu_data";
-import { DATA_FILES, pgaFillLayer, liqFillLayer, liqLineLayer } from "./hazard";
+  BASEMAPS,
+  DATA_FILES,
+  DEFAULT_TRANSPARENCY,
+  liqFillLayer,
+  liqLineLayer,
+  mahalleLineLayer,
+  markGroundCoverage,
+  noDataLayer,
+  opacityFrom,
+  pgaFillLayer,
+  selectionLayers,
+} from "./hazard";
 import { lookupAt } from "./locationData";
+import { addMapPatterns } from "./patterns";
+import { formatMag, formatWhen, placeTr, quakeQueryUrl } from "./quakes";
 import "./Map.css";
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
-const MAP_STYLE = "mapbox://styles/cartwheel/ckulfthjs0eop17o744fi3sym";
-// Raster tileset of the Anadolu shaking map baked into the Mapbox style.
-// Hidden on load: the PGA / liquefaction vector layers replace it.
-const LEGACY_RASTER_LAYER = "cartwheel-8niv4uha";
 
 if (!MAPBOX_TOKEN) {
   console.error(
@@ -44,42 +44,30 @@ if (!MAPBOX_TOKEN) {
 
 // İstanbul, Bursa ve Tekirdağ için sınırlar [lng, lat]
 const MAX_BOUNDS = [
-  [26.5, 39.8], // Güneybatı: Tekirdağ'ın batısı ve Bursa'nın güneyi
-  [30.8, 41.8], // Kuzeydoğu: İstanbul'un doğusu ve kuzey kıyısı
+  [26.5, 39.8],
+  [30.8, 41.8],
 ];
-
-// İki yakanın çalışma alanlarını birlikte gösterir
-const INITIAL_VIEW = {
-  latitude: 40.975,
-  longitude: 29.06,
-  zoom: 10,
+const GEOCODER_BBOX = [...MAX_BOUNDS[0], ...MAX_BOUNDS[1]];
+const LOCALE = {
+  "Map.Title": "Harita",
+  "NavigationControl.ZoomIn": "Yakınlaştır",
+  "NavigationControl.ZoomOut": "Uzaklaştır",
+  "NavigationControl.ResetBearing": "Kuzeye döndür",
+  "GeolocateControl.FindMyLocation": "Konumumu bul",
+  "GeolocateControl.LocationNotAvailable": "Konum kullanılamıyor",
+  "AttributionControl.ToggleAttribution": "Harita kaynaklarını göster",
+  "AttributionControl.MapFeedback": "Harita geri bildirimi",
+  "ScaleControl.Meters": "m",
+  "ScaleControl.Kilometers": "km",
 };
+const INITIAL_VIEW = { latitude: 41.0, longitude: 28.98, zoom: 9.4 };
 
-const isNarrow = () => window.innerWidth <= 600;
-
-function GeocoderControl({ onResult }) {
-  const onResultRef = useRef(onResult);
-  useEffect(() => {
-    onResultRef.current = onResult;
-  }, [onResult]);
-
-  useControl(
-    () => {
-      const geocoder = new MapboxGeocoder({
-        accessToken: MAPBOX_TOKEN,
-        mapboxgl,
-        placeholder: "Adres ara",
-        language: "tr",
-        countries: "tr",
-        bbox: [...MAX_BOUNDS[0], ...MAX_BOUNDS[1]],
-      });
-      geocoder.on("result", (e) => onResultRef.current?.(e.result));
-      return geocoder;
-    },
-    { position: "top-right" }
-  );
-  return null;
-}
+const isNarrow = () => window.matchMedia("(max-width: 700px)").matches;
+// Keep the map's visual centre clear of the floating panel, legend and strip.
+const mapPadding = () =>
+  isNarrow()
+    ? { top: 56, bottom: Math.round(window.innerHeight * 0.3), left: 0, right: 0 }
+    : { top: 16, bottom: 72, left: 344, right: 240 };
 
 function ResetControl({ onClick }) {
   const [container] = useState(() => {
@@ -87,24 +75,13 @@ function ResetControl({ onClick }) {
     el.className = "mapboxgl-ctrl mapboxgl-ctrl-group";
     return el;
   });
-
   useControl(
-    () => ({
-      onAdd: () => container,
-      onRemove: () => container.remove(),
-    }),
-    { position: "top-right" }
+    () => ({ onAdd: () => container, onRemove: () => container.remove() }),
+    { position: "bottom-right" }
   );
-
   return createPortal(
-    <button
-      type="button"
-      className="reset-map-button"
-      title="Haritayı sıfırla"
-      aria-label="Haritayı sıfırla"
-      onClick={onClick}
-    >
-      <FaGlobe />
+    <button type="button" className="reset-map-button" title="Haritayı sıfırla" aria-label="Haritayı sıfırla" onClick={onClick}>
+      <ResetIcon />
     </button>,
     container
   );
@@ -119,6 +96,11 @@ const DATA_KEYS = [
   ["mahalle", "all", DATA_FILES.mahalle],
 ];
 
+const merged = (list) => ({
+  type: "FeatureCollection",
+  features: list.flatMap((f) => (f.state === "ok" ? f.fc.features ?? [] : [])),
+});
+
 function useHazardData() {
   const [entries, setEntries] = useState(() =>
     Object.fromEntries(DATA_KEYS.map(([k, side]) => [`${k}.${side}`, { state: "loading" }]))
@@ -126,13 +108,10 @@ function useHazardData() {
   useEffect(() => {
     let cancelled = false;
     for (const [kind, side, file] of DATA_KEYS) {
-      const set = (entry) =>
-        !cancelled && setEntries((prev) => ({ ...prev, [`${kind}.${side}`]: entry }));
+      const set = (entry) => !cancelled && setEntries((prev) => ({ ...prev, [`${kind}.${side}`]: entry }));
       fetch(`${import.meta.env.BASE_URL}data/${file}`)
         .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-        .then((fc) =>
-          fc?.type === "FeatureCollection" ? set({ state: "ok", fc }) : Promise.reject("geçersiz")
-        )
+        .then((fc) => (fc?.type === "FeatureCollection" ? set({ state: "ok", fc }) : Promise.reject("geçersiz")))
         .catch((err) => {
           console.warn(`Veri yüklenemedi (${file}):`, err);
           set({ state: "error" });
@@ -144,90 +123,141 @@ function useHazardData() {
   }, []);
 
   const files = useMemo(() => {
-    const group = (kind) =>
-      DATA_KEYS.filter(([k]) => k === kind).map(([, side]) => entries[`${kind}.${side}`]);
+    const group = (kind) => DATA_KEYS.filter(([k]) => k === kind).map(([, side]) => entries[`${kind}.${side}`]);
     return { pga: group("pga"), liq: group("liq"), mahalle: group("mahalle") };
   }, [entries]);
 
-  const merged = (list) => ({
-    type: "FeatureCollection",
-    features: list.flatMap((f) => (f.state === "ok" ? f.fc.features ?? [] : [])),
-  });
   const pgaCollection = useMemo(() => merged(files.pga), [files.pga]);
   const liqCollection = useMemo(() => merged(files.liq), [files.liq]);
-  return { files, pgaCollection, liqCollection };
+  // Hatch only the mahalle with no ground data, once every PGA file settled.
+  const mahalleCollection = useMemo(() => {
+    const fc = merged(files.mahalle);
+    if (files.pga.some((f) => f.state === "loading")) return { ...fc, features: [] };
+    return markGroundCoverage(fc, files.pga.filter((f) => f.state === "ok").map((f) => f.fc));
+  }, [files.mahalle, files.pga]);
+  return { files, pgaCollection, liqCollection, mahalleCollection };
 }
+
+const fetchQuakes = () =>
+  fetch(quakeQueryUrl())
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`USGS HTTP ${res.status}`))))
+    .then((fc) => ({ state: "ok", features: fc.features ?? [] }))
+    .catch((err) => {
+      console.warn("Deprem verisi alınamadı:", err);
+      return { state: "error", features: [] };
+    });
+
+function useQuakes() {
+  const [quakes, setQuakes] = useState({ state: "loading", features: [] });
+  useEffect(() => {
+    let cancelled = false;
+    fetchQuakes().then((q) => !cancelled && setQuakes(q));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const retry = useCallback(() => {
+    setQuakes({ state: "loading", features: [] });
+    fetchQuakes().then(setQuakes);
+  }, []);
+  return [quakes, retry];
+}
+
+const quakeLayer = {
+  id: "quakes",
+  type: "circle",
+  paint: {
+    "circle-radius": ["interpolate", ["linear"], ["coalesce", ["get", "mag"], 1], 1, 4, 3, 10, 5, 22],
+    "circle-color": "#FFFFFF",
+    "circle-opacity": 0.6,
+    "circle-stroke-color": "#1C1C1E",
+    "circle-stroke-width": 1.5,
+  },
+};
+const quakeDotLayer = { id: "quakes-dot", type: "circle", paint: { "circle-radius": 2, "circle-color": "#1C1C1E" } };
 
 function Map() {
   const mapRef = useRef(null);
-  const [sidebar, setSidebarState] = useState(false);
-  const [earthQuake, setEarthQuake] = useState({});
+  const [ready, setReady] = useState(false);
   const [card, setCard] = useState(null);
+  const [quakeId, setQuakeId] = useState(null);
   const [showLiq, setShowLiq] = useState(true);
-  const { files, pgaCollection, liqCollection } = useHazardData();
-
-  // The hazard layers are inserted before the district "line" layer, so they
-  // are only mounted once that layer exists (it is added by a Source whose
-  // mounting races with the style load and the data fetches).
-  const [lineReady, setLineReady] = useState(false);
-  const checkLineLayer = useCallback(() => {
-    if (mapRef.current?.getMap().getLayer(anadolu_geojson_line.id)) setLineReady(true);
-  }, []);
+  const [transparency, setTransparency] = useState(DEFAULT_TRANSPARENCY);
+  const [basemap, setBasemap] = useState("sade");
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const { files, pgaCollection, liqCollection, mahalleCollection } = useHazardData();
+  const [quakes, reloadQuakes] = useQuakes();
 
   const onMapLoad = useCallback(() => {
-    checkLineLayer();
     const map = mapRef.current?.getMap();
-    if (map?.getLayer(LEGACY_RASTER_LAYER)) {
-      map.setLayoutProperty(LEGACY_RASTER_LAYER, "visibility", "none");
-    }
-  }, [checkLineLayer]);
+    if (!map) return;
+    // Turkish names on the basemap where Mapbox has them; again after every
+    // basemap switch, which also drops the canvas patterns.
+    const localize = () => {
+      for (const layer of map.getStyle().layers) {
+        if (layer.type === "symbol" && map.getLayoutProperty(layer.id, "text-field")) {
+          map.setLayoutProperty(layer.id, "text-field", ["coalesce", ["get", "name_tr"], ["get", "name"]]);
+        }
+      }
+    };
+    localize();
+    map.on("style.load", localize);
+    map.on("styleimagemissing", () => addMapPatterns(map));
+    addMapPatterns(map);
+    map.setPadding(mapPadding());
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => mapRef.current?.getMap().setPadding(mapPadding());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const selectPoint = useCallback((point, place, { fly } = {}) => {
+    setCard({ point, place });
+    setQuakeId(null);
+    if (fly) mapRef.current?.flyTo({ center: point, zoom: Math.max(mapRef.current.getZoom(), 13.5), speed: 1.4 });
+  }, []);
+
+  const selectQuake = useCallback(
+    (id) => {
+      const f = quakes.features.find((q) => q.id === id);
+      if (!f) return;
+      setQuakeId(id);
+      const [lng, lat] = f.geometry.coordinates;
+      mapRef.current?.flyTo({ center: [lng, lat], zoom: Math.max(mapRef.current.getZoom(), 9.5), speed: 1.2 });
+    },
+    [quakes.features]
+  );
 
   const resetMap = useCallback(() => {
     setCard(null);
-    mapRef.current?.flyTo({
-      center: [INITIAL_VIEW.longitude, INITIAL_VIEW.latitude],
-      zoom: INITIAL_VIEW.zoom,
-      speed: 1.2,
-    });
+    setQuakeId(null);
+    mapRef.current?.flyTo({ center: [INITIAL_VIEW.longitude, INITIAL_VIEW.latitude], zoom: INITIAL_VIEW.zoom, speed: 1.2 });
   }, []);
-
-  const onSelectEarthquake = useCallback((longitude, latitude) => {
-    mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13, speed: 1.2 });
-  }, []);
-
-  const openCardAt = useCallback((point, place, { minZoom } = {}) => {
-    setCard({ point, place });
-    // On narrow screens the card is almost as wide as the viewport, so bring
-    // the point to the horizontal center, a bit below the middle, and open
-    // the card upwards (see anchor on the Popup).
-    if (isNarrow()) {
-      mapRef.current?.easeTo({
-        center: point,
-        // Explicit zoom so this ease does not cancel the geocoder/geolocate
-        // camera move (which would otherwise leave the map zoomed out).
-        zoom: minZoom ? Math.max(mapRef.current.getZoom(), minZoom) : mapRef.current.getZoom(),
-        offset: [0, window.innerHeight * 0.1],
-        duration: 400,
-      });
-    }
-  }, []);
-
-  const cardData = useMemo(() => (card ? lookupAt(card.point, files) : null), [card, files]);
 
   const onMapClick = useCallback(
-    (e) => openCardAt([e.lngLat.lng, e.lngLat.lat]),
-    [openCardAt]
+    (e) => {
+      const quake = e.features?.find((f) => f.layer.id === "quakes");
+      if (quake) return selectQuake(quake.properties.id);
+      selectPoint([e.lngLat.lng, e.lngLat.lat]);
+    },
+    [selectPoint, selectQuake]
   );
 
-  const onGeocoderResult = useCallback(
-    (result) => openCardAt(result.center, result.place_name, { minZoom: 14 }),
-    [openCardAt]
-  );
+  const cardData = useMemo(() => (card ? { place: card.place, ...lookupAt(card.point, files) } : null), [card, files]);
+  const selection = selectionLayers(cardData?.mahalle?.uavt);
+  const opacity = opacityFrom(transparency);
 
-  const onGeolocate = useCallback(
-    (e) => openCardAt([e.coords.longitude, e.coords.latitude], "Konumunuz", { minZoom: 14 }),
-    [openCardAt]
+  const quakeCollection = useMemo(
+    () => ({
+      type: "FeatureCollection",
+      features: quakes.features.map((f) => ({ type: "Feature", geometry: f.geometry, properties: { id: f.id, mag: f.properties.mag } })),
+    }),
+    [quakes.features]
   );
+  const selectedQuake = quakes.features.find((q) => q.id === quakeId);
 
   return (
     <div className="map-wrapper">
@@ -235,88 +265,102 @@ function Map() {
         ref={mapRef}
         initialViewState={INITIAL_VIEW}
         mapboxAccessToken={MAPBOX_TOKEN}
-        mapStyle={MAP_STYLE}
-        style={{ width: "100vw", height: "100dvh" }}
+        mapStyle={BASEMAPS[basemap].style}
+        style={{ position: "absolute", inset: 0 }}
         minZoom={8}
         maxBounds={MAX_BOUNDS}
+        attributionControl={false}
+        locale={LOCALE}
+        interactiveLayerIds={ready ? ["quakes"] : []}
+        cursor="crosshair"
         onClick={onMapClick}
         onLoad={onMapLoad}
-        onStyleData={checkLineLayer}
-        onSourceData={checkLineLayer}
       >
-        {earthQuake.id && (
-          <Pins earthQuake={earthQuake} setEarthQuake={setEarthQuake} />
-        )}
-
-        <Source type="geojson" data={geojson}>
-          <Layer {...anadolu_geojson_line} />
-          <Layer {...anadolu_geojson_name} />
-          <Layer {...anadolu_geojson_polygon} />
-        </Source>
-
-        {lineReady && pgaCollection.features.length > 0 && (
-          <Source id="pga" type="geojson" data={pgaCollection}>
-            <Layer {...pgaFillLayer} beforeId={anadolu_geojson_line.id} />
-          </Source>
-        )}
-
-        {lineReady && liqCollection.features.length > 0 && (
-          <Source id="liq" type="geojson" data={liqCollection}>
-            <Layer
-              {...liqFillLayer}
-              layout={{ visibility: showLiq ? "visible" : "none" }}
-              beforeId={anadolu_geojson_line.id}
-            />
-            <Layer
-              {...liqLineLayer}
-              layout={{ visibility: showLiq ? "visible" : "none" }}
-              beforeId={anadolu_geojson_line.id}
-            />
-          </Source>
+        {ready && (
+          <>
+            <Source id="mahalle" type="geojson" data={mahalleCollection}>
+              <Layer {...noDataLayer} />
+            </Source>
+            <Source id="pga" type="geojson" data={pgaCollection}>
+              <Layer {...pgaFillLayer} paint={{ ...pgaFillLayer.paint, "fill-opacity": opacity }} />
+            </Source>
+            <Source id="liq" type="geojson" data={liqCollection}>
+              <Layer
+                {...liqFillLayer}
+                paint={{ ...liqFillLayer.paint, "fill-opacity": opacity }}
+                layout={{ visibility: showLiq ? "visible" : "none" }}
+              />
+              <Layer {...liqLineLayer} layout={{ visibility: showLiq ? "visible" : "none" }} />
+            </Source>
+            <Source id="mahalle-outline" type="geojson" data={mahalleCollection}>
+              <Layer {...mahalleLineLayer} />
+              {selection.map((l) => (
+                <Layer key={l.id} {...l} />
+              ))}
+            </Source>
+            <Source id="quakes" type="geojson" data={quakeCollection}>
+              <Layer {...quakeLayer} />
+              <Layer {...quakeDotLayer} />
+            </Source>
+          </>
         )}
 
         {card && (
+          <Marker longitude={card.point[0]} latitude={card.point[1]}>
+            <svg className="pin" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+              <circle cx="15" cy="15" r="13" fill="#141414" fillOpacity=".18" />
+              <circle cx="15" cy="15" r="6.5" fill="#141414" stroke="#fff" strokeWidth="2.6" />
+            </svg>
+          </Marker>
+        )}
+
+        {selectedQuake && (
           <Popup
-            longitude={card.point[0]}
-            latitude={card.point[1]}
-            anchor={isNarrow() ? "bottom" : undefined}
+            longitude={selectedQuake.geometry.coordinates[0]}
+            latitude={selectedQuake.geometry.coordinates[1]}
+            offset={14}
             closeOnClick={false}
-            maxWidth="none"
-            onClose={() => setCard(null)}
+            onClose={() => setQuakeId(null)}
           >
-            <LocationCard place={card.place} {...cardData} />
+            <div className="quake-pop">
+              <b>M {formatMag(selectedQuake.properties.mag)}</b>
+              <span>{placeTr(selectedQuake.properties.place)}</span>
+              <span>
+                {formatWhen(selectedQuake.properties.time)} · {Math.round(selectedQuake.geometry.coordinates[2])} km
+                derinlik
+              </span>
+              <small>Kaynak: USGS</small>
+            </div>
           </Popup>
         )}
 
-        <GeocoderControl onResult={onGeocoderResult} />
-        <FullscreenControl position="top-right" />
-        <NavigationControl position="top-right" />
-        <GeolocateControl position="top-right" onGeolocate={onGeolocate} />
+        <AttributionControl position="bottom-right" compact />
+        <ScaleControl position="bottom-right" />
+        <NavigationControl position="bottom-right" showCompass={false} />
+        <GeolocateControl
+          position="bottom-right"
+          onGeolocate={(e) => selectPoint([e.coords.longitude, e.coords.latitude], "Konumunuz", { fly: true })}
+        />
         <ResetControl onClick={resetMap} />
-        <ScaleControl position="bottom-left" />
       </MapGL>
 
-      <Button
-        onClick={() => setSidebarState(true)}
-        className="collapse-menu-button"
-        style={{ visibility: sidebar ? "hidden" : "visible" }}
-        aria-label="Menüyü aç"
-      >
-        <GiHamburgerMenu className="collapse-menu-button-span-svg" />
-      </Button>
+      <AnswerPanel
+        token={MAPBOX_TOKEN}
+        bbox={GEOCODER_BBOX}
+        card={cardData}
+        onSearchResult={(r) => selectPoint(r.center, r.text, { fly: true })}
+        onAbout={() => setAboutOpen(true)}
+      />
       <Legend
         showLiquefaction={showLiq}
         onToggleLiquefaction={setShowLiq}
-        hidden={Boolean(card)}
+        transparency={transparency}
+        onTransparency={setTransparency}
+        basemap={basemap}
+        onBasemap={setBasemap}
       />
-      {sidebar && (
-        <Navbar
-          setSidebarState={setSidebarState}
-          sidebar={sidebar}
-          onSelectEarthquake={onSelectEarthquake}
-          setEarthQuake={setEarthQuake}
-        />
-      )}
+      <QuakeStrip quakes={quakes} selectedId={quakeId} onSelect={selectQuake} onRetry={reloadQuakes} />
+      <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </div>
   );
 }

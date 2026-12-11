@@ -5,56 +5,45 @@ import LocationCard from "./LocationCard.jsx";
 const strip = (h) => h.replaceAll("<!-- -->", "");
 const okStatus = { pga: "ok", liq: "ok", mahalle: "ok" };
 const render = (props) =>
-  strip(
-  renderToString(<LocationCard place={null} pga={null} liq={null} mahalle={null} status={okStatus} {...props} />));
+  strip(renderToString(<LocationCard place={null} pga={null} liq={null} mahalle={null} status={okStatus} {...props} />));
+const pga = { pga_min: 0.5, pga_max: 0.65, side: "anadolu" };
+const mahalle = { mahalle: "CAFERAĞA", ilce: "KADIKÖY", uavt: "1" };
 
 describe("LocationCard", () => {
-  it("says there is no ground data without a PGA hit", () => {
-    const html = render({});
-    expect(html.match(/Bu bölge için zemin verisi yok/g)).toHaveLength(2);
-  });
-  it("says no liquefaction hazard when PGA hit but no liq", () => {
-    const html = render({ pga: { pga_min: 0.5, pga_max: 0.65 } });
-    expect(html).toContain("Haritada işaretli sıvılaşma tehlikesi yok (parsel bazlı etüt gerekir)");
+  it("answers with the felt intensity first, then the measured range", () => {
+    const html = render({ pga, mahalle });
+    expect(html).toContain("Caferağa Mahallesi");
+    expect(html).toContain("Kadıköy · Anadolu Yakası");
+    expect(html).toContain('<span class="answer-felt">Şiddetli sarsıntı</span>');
     expect(html).toContain("0,50–0,65 g");
+    expect(html).toContain("İBB Anadolu Yakası Mikrobölgeleme (2009)");
   });
-  it("shows the felt line with qualifier", () => {
-    const html = render({ pga: { pga_min: 0.8, pga_max: null } });
-    expect(html).toContain("MMI IX veya üstü");
-    expect(html).toContain("yaklaşık hissedilme");
-  });
-  it("shows dataset error and loading text", () => {
-    const html = render({ status: { pga: "error", liq: "loading", mahalle: "error" } });
-    expect(html).toContain("Veri yüklenemedi");
-    expect(html).toContain("Yükleniyor");
-  });
-  it("shows dataset state instead of no-data in the liquefaction row when PGA failed", () => {
-    const html = render({ status: { pga: "error", liq: "ok", mahalle: "ok" } });
-    expect(html).not.toContain("Bu bölge için zemin verisi yok");
-    expect(html.match(/Veri yüklenemedi/g)).toHaveLength(2);
-    const loading = render({ status: { pga: "loading", liq: "ok", mahalle: "ok" } });
-    expect(loading.match(/Yükleniyor/g)).toHaveLength(2);
-  });
-  it("shows the OSM attribution line only with the mahalle row", () => {
-    const mahalle = { mahalle: "X", ilce: "Y" };
-    const without = render({});
-    expect(without).not.toContain("OpenStreetMap");
+  it("says no data never means low hazard", () => {
     const html = render({ mahalle });
-    const a = html.match(/<a [^>]*href="https:\/\/www.openstreetmap.org\/copyright"[^>]*>/)?.[0];
+    expect(html).toContain("Zemin sarsıntısı verisi yok.");
+    expect(html).toContain("düşük olacağı anlamına gelmez");
+  });
+  it("marks unmarked liquefaction as unmarked, not safe", () => {
+    expect(render({ pga })).toContain("haritada işaretli değil");
+    expect(render({ pga, liq: { liq: "AL" } })).toContain("Yüksek (AL)");
+  });
+  it("adds the qualifier for open ranges", () => {
+    expect(render({ pga: { pga_min: 0.8, pga_max: null, side: "avrupa" } })).toContain("MMI IX veya üstü");
+  });
+  it("shows loading and error states instead of a false no-data answer", () => {
+    expect(render({ status: { pga: "loading", liq: "ok", mahalle: "ok" } })).toContain("Zemin verisi yükleniyor");
+    const err = render({ status: { pga: "error", liq: "ok", mahalle: "ok" } });
+    expect(err).toContain("Zemin verisi yüklenemedi");
+    expect(err).not.toContain("verisi yok");
+  });
+  it("shows no scenario figures or building-risk link", () => {
+    const html = render({ pga, mahalle: { ...mahalle, can_kaybi: 12, agir: 3 } });
+    expect(html).not.toMatch(/can kaybı|riskli yapı|senaryo/i);
+  });
+  it("offers the location-based assembly-area query, safely in a new tab", () => {
+    expect(render({ pga })).toContain("Konumuma göre toplanma alanı sorgula");
+    const a = render({ pga }).match(/<a [^>]*href="https:\/\/www.turkiye.gov.tr\/afet[^"]*"[^>]*>/)?.[0];
     expect(a).toContain('target="_blank"');
     expect(a).toContain('rel="noreferrer"');
-    expect(html).toContain("Mahalle verisi: İBB Açık Veri");
-    expect(html.indexOf("İBB Mikrobölgeleme")).toBeLessThan(html.indexOf("Mahalle verisi:"));
-  });
-  it("renders both links safely", () => {
-    const html = render({});
-    for (const url of [
-      "https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama",
-      "https://www.turkiye.gov.tr/csb-riskli-yapi-tespiti-4609",
-    ]) {
-      const a = html.match(new RegExp(`<a [^>]*href="${url}"[^>]*>`))?.[0];
-      expect(a).toContain('target="_blank"');
-      expect(a).toContain('rel="noreferrer"');
-    }
   });
 });

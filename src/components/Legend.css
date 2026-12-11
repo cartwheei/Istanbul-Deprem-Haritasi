@@ -1,63 +1,161 @@
 .legend {
-  background-color: #fff;
-  opacity: 0.9;
-  bottom: 40px;
-  padding: 6px 8px;
   position: absolute;
-  right: 1vw;
-  z-index: 1;
-  font-size: 0.8rem;
-  width: 210px;
-  max-width: calc(100vw - 2vw);
-  border: 1px solid #000;
+  right: 1rem;
+  top: 1rem;
+  z-index: 2;
+  width: 14rem;
+  background: var(--paper);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-size: 0.8125rem;
 }
 
-.legend h4 {
-  text-align: center;
-  font-size: 0.85rem;
+.legend-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  padding: 0.625rem 0.75rem;
+  font-weight: 800;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.legend-head .icon {
+  transition: transform 0.3s var(--ease-out);
+}
+
+.legend.is-open .legend-head .icon {
+  transform: rotate(180deg);
+}
+
+.legend-body {
+  padding: 0 0.75rem 0.75rem;
+}
+
+.legend-group + .legend-group {
+  margin-top: 0.75rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--line);
+}
+
+.legend-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-weight: 700;
-  margin: 0 0 4px;
+  margin-bottom: 0.375rem;
 }
 
-.legend-bar {
-  height: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.3);
+.legend-label small {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 
-.legend-bar-labels {
+.legend-ramp {
+  height: 0.5rem;
+  border-radius: 3px;
+  background: var(--ramp);
+}
+
+.legend-ticks {
   display: flex;
   justify-content: space-between;
-  font-size: 0.7rem;
-  margin-bottom: 6px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
 }
 
 .legend-toggle {
-  display: block;
-  font-weight: 700;
   cursor: pointer;
+}
+
+.legend-toggle input {
+  margin: 0;
+  width: 0.95rem;
+  height: 0.95rem;
+  accent-color: var(--ink);
+}
+
+.legend-liq {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+.legend-liq li,
+.legend-nodata {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.legend-nodata {
+  margin-top: 0.4rem;
 }
 
 .legend-swatch {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.3);
-  vertical-align: middle;
+  width: 0.875rem;
+  height: 0.75rem;
+  border-radius: 2px;
+  flex: none;
 }
 
-.legend .legend-note {
-  margin-top: 4px;
-  font-size: 0.7rem;
-  color: #555;
+.legend-swatch-nodata {
+  background: var(--hatch);
+  border: 1px solid #b8b2a9;
 }
 
-@media (max-width: 600px) {
+.legend-range output {
+  margin-left: auto;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.legend input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--fill);
+  border-radius: 8px;
+  padding: 2px;
+}
+
+.segmented button {
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 0.3rem 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.segmented button[aria-checked="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 1px 3px rgba(28, 28, 30, 0.16);
+}
+
+@media (max-width: 700px) {
   .legend {
-    bottom: 5vh;
-  }
-  /* The location card takes the space; the legend would cover it. */
-  .legend-hidden {
-    display: none;
+    right: 0.5rem;
+    top: 3.75rem;
+    width: 12.5rem;
   }
 }

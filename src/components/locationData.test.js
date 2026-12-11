@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { datasetStatus, lookupAt, scenarioSummary, titleCaseTr } from "./locationData.js";
+import { datasetStatus, lookupAt, titleCaseTr } from "./locationData.js";
 
 const square = (props, [x, y] = [0, 0]) => ({
   type: "FeatureCollection",
@@ -61,21 +61,5 @@ describe("lookupAt", () => {
     });
     expect(r.pga).toBeNull();
     expect(r.status).toEqual({ pga: "loading", liq: "error", mahalle: "error" });
-  });
-});
-
-describe("scenarioSummary", () => {
-  it("sums heavy damage and adds a percentage", () => {
-    const s = scenarioSummary({
-      mahalle: "CAFERAĞA", ilce: "KADIKÖY", agir: 80, cok_agir: 20,
-      bina_sayisi: 400, can_kaybi: 12, gecici_barinma: 1234,
-    });
-    expect(s.title).toBe("Caferağa, Kadıköy");
-    expect(s.buildings).toBe("100 / 400 (%25)");
-    expect(s.casualties).toBe("12");
-    expect(s.shelter).toBe("1.234");
-  });
-  it("omits the ratio without a building count", () => {
-    expect(scenarioSummary({ mahalle: "A", ilce: "B", agir: 3, cok_agir: 0 }).buildings).toBe("3");
   });
 });
