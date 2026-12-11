@@ -51,6 +51,16 @@ function AboutDialog({ open, onClose }) {
           PGA değerinden Wald ve diğerleri (1999) dönüşümüyle hesaplanan bir tahmindir.
         </p>
 
+        <h3>Veri nasıl hazırlandı?</h3>
+        <p>
+          İBB raporlarındaki yer ivmesi ve sıvılaşma haritaları yalnızca görüntü olarak yayımlanmıştır. Bu
+          haritalar sayısallaştırıldı: her 250 m'lik karenin rengi okunarak sınıfı belirlendi, kareler raporun
+          koordinat sistemine göre haritadaki gerçek konumlarına yerleştirildi ve aynı sınıftaki komşu kareler
+          birleştirildi. Sonuç, sayısallaştırma kaynaklı küçük hatalar içerebilir; resmî değerler için özgün
+          raporlara başvurulmalıdır. Mahalle sınırları OpenStreetMap'ten alınarak İBB'nin mahalle listesiyle
+          eşleştirildi.
+        </p>
+
         <h3>Sıvılaşma</h3>
         <p>
           Aynı raporlardaki sıvılaşma tehlikesi haritalarına dayanır ve üç sınıfla gösterilir: Yüksek (AL), Orta
