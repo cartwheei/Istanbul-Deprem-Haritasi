@@ -40,6 +40,16 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Phones: the same three steps, one notch up. 16px inputs also stop iOS
+   from zooming the page when the search field gets focus. */
+@media (max-width: 700px) {
+  :root {
+    --fs-sm: 0.8125rem; /* 13px */
+    --fs-base: 1rem; /* 16px */
+    --fs-lg: 1.25rem; /* 20px */
+  }
+}
+
 *,
 *::before,
 *::after {

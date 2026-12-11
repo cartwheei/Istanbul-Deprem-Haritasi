@@ -113,3 +113,15 @@
   font-size: var(--fs-base);
   color: var(--ink-2);
 }
+
+@media (max-width: 700px) {
+  /* Keep the assembly-area button on one line at the 16px phone size. */
+  .answer-action {
+    padding: 0.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  .answer-action .icon {
+    display: none;
+  }
+}

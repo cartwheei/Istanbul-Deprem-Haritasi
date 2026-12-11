@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import LocationCard from "./LocationCard";
-import { InfoIcon, LocateIcon } from "./icons";
+import { pgaToIntensity } from "./hazard";
+import { titleCaseTr } from "./locationData";
+import { ChevronIcon, InfoIcon, LocateIcon } from "./icons";
 import "./AnswerPanel.css";
 
 function Search({ token, bbox, onResult }) {
@@ -70,23 +72,52 @@ function Locate({ state, secondary, onLocate }) {
   );
 }
 
+// One line that stands in for the card while the panel is collapsed.
+function summary(card) {
+  if (!card) return null;
+  const place = card.mahalle ? `${titleCaseTr(card.mahalle.mahalle)} Mahallesi` : card.place || "Seçilen nokta";
+  const answer = card.pga ? `${pgaToIntensity(card.pga).label} sarsıntı` : "zemin verisi yok";
+  return { place, answer };
+}
+
 function AnswerPanel({ token, bbox, card, onSearchResult, onAbout, locating, onLocate }) {
+  // Collapsing applies to the answer on screen; a new answer opens the panel again.
+  const current = card ?? "intro";
+  const [collapsedFor, setCollapsedFor] = useState(null);
+  const collapsed = collapsedFor === current;
+  const short = summary(card);
+
   return (
-    <section className="panel" aria-label="Adres sonucu">
+    <section className={`panel${collapsed ? " is-collapsed" : ""}`} aria-label="Adres sonucu">
       <header className="panel-head">
-        <div>
-          <h1>İstanbul Deprem Haritası</h1>
-          <p className="panel-tagline">
-            Bu harita, büyük bir depremde zeminin ne kadar sarsılacağını İBB mikrobölgeleme verisine dayanarak gösterir.
-          </p>
+        <h1>İstanbul Deprem Haritası</h1>
+        <div className="panel-actions">
+          <button type="button" className="panel-icon" onClick={onAbout} aria-label="Harita hakkında" title="Harita hakkında">
+            <InfoIcon />
+          </button>
+          <button
+            type="button"
+            className="panel-icon panel-toggle"
+            onClick={() => setCollapsedFor(collapsed ? null : current)}
+            aria-expanded={!collapsed}
+            aria-controls="panel-body"
+            aria-label={collapsed ? "Paneli büyüt" : "Paneli küçült"}
+            title={collapsed ? "Paneli büyüt" : "Paneli küçült"}
+          >
+            <ChevronIcon />
+          </button>
         </div>
-        <button type="button" className="panel-about" onClick={onAbout} aria-label="Harita hakkında" title="Harita hakkında">
-          <InfoIcon />
-        </button>
       </header>
-      <Search token={token} bbox={bbox} onResult={onSearchResult} />
-      <Locate state={locating} secondary={Boolean(card)} onLocate={onLocate} />
-      <div aria-live="polite">{card ? <LocationCard {...card} /> : <Intro />}</div>
+      {collapsed && short && (
+        <button type="button" className="panel-summary" onClick={() => setCollapsedFor(null)}>
+          <strong>{short.place}</strong> · {short.answer}
+        </button>
+      )}
+      <div id="panel-body" hidden={collapsed}>
+        <Search token={token} bbox={bbox} onResult={onSearchResult} />
+        <Locate state={locating} secondary={Boolean(card)} onLocate={onLocate} />
+        <div aria-live="polite">{card ? <LocationCard {...card} /> : <Intro />}</div>
+      </div>
     </section>
   );
 }
