@@ -48,7 +48,7 @@ function AnswerPanel({ token, bbox, card, onSearchResult, onAbout }) {
         <div>
           <h1>İstanbul Deprem Haritası</h1>
           <p className="panel-tagline">
-            Bu harita, büyük bir depremde zeminin ne kadar sarsılacağını İBB mikrobölgeleme verisiyle gösterir.
+            Bu harita, büyük bir depremde zeminin ne kadar sarsılacağını İBB mikrobölgeleme verisine dayanarak gösterir.
           </p>
         </div>
         <button type="button" className="panel-about" onClick={onAbout} aria-label="Harita hakkında" title="Harita hakkında">
