@@ -4,7 +4,7 @@
 export const DATA_FILES = {
   pga: { anadolu: "pga-anadolu.geojson", avrupa: "pga-avrupa.geojson" },
   liq: { anadolu: "sivilasma-anadolu.geojson", avrupa: "sivilasma-avrupa.geojson" },
-  mahalle: "mahalle-senaryo.geojson",
+  mahalle: "mahalle-sinirlari.geojson",
 };
 
 // [PGA in g, color]: one warm sequential ramp, light to dark, read as

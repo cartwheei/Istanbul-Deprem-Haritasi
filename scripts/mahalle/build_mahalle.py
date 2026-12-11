@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Mahalle bazlı İBB deprem senaryosu (7.5 Mw, gece) -> public/data/mahalle-senaryo.geojson
+"""İstanbul mahalle sınırları -> public/data/mahalle-sinirlari.geojson
+
+Çıktı yalnızca sınır, ad ve UAVT kodu taşır (ilce, mahalle, uavt). Uygulama
+senaryo rakamlarını göstermediği için onlar dosyaya yazılmaz.
 
 Bağımlılık: shapely (+ standart kütüphane). Test için: pytest.
 Çalıştırma:  python -I scripts/mahalle/build_mahalle.py   (depo kökünden)
 
 Girdiler (ilk çalıştırmada indirilir, scripts/mahalle/out/ altında önbelleğe alınır; git dışı):
-  - İBB Açık Veri: deprem senaryosu analiz sonuçları (CSV, cp1254, ';')
-  - İBB Açık Veri: 2017 mahalle bazlı bina sayıları (CSV, cp1254, ';')
+  - İBB Açık Veri: deprem senaryosu analiz sonuçları (CSV, cp1254, ';'); yalnızca
+    resmî mahalle adları ve UAVT kodları için kullanılır
   - OpenStreetMap / Overpass: İstanbul içindeki admin_level 6 (ilçe) ve 8 (mahalle) sınırları
-Lisans: İBB Açık Veri Lisansı; © OpenStreetMap contributors, ODbL.
+Lisans: çıktı OSM'den türetildiği için ODbL 1.0; adlar ve kodlar İBB Açık Veri Lisansı.
 """
 import csv
 import json
@@ -20,13 +23,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent / "out"
-GEOJSON = ROOT / "public" / "data" / "mahalle-senaryo.geojson"
+GEOJSON = ROOT / "public" / "data" / "mahalle-sinirlari.geojson"
 UA = "istanbul-deprem-haritasi-build/1.0"
 
 SENARYO_URL = ("https://data.ibb.gov.tr/dataset/c13514d9-86b1-4b83-a9b9-1a15cb5f254c/resource/"
                "9c3ac492-de4b-4245-b418-7ad3df67a193/download/deprem-senaryosu-analiz-sonuclar.csv")
-BINA_URL = ("https://data.ibb.gov.tr/dataset/be3582eb-09d7-42f8-84d3-b3817dc9ab0a/resource/"
-            "cef193d5-0bd2-4e8d-8a69-275c50288875/download/2017-yl-mahalle-bazl-bina-saylar.csv")
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_QUERY = (
     '[out:json][timeout:300];'
@@ -90,7 +91,7 @@ def relation_geometry(rel):
 
 def round_coords(c):
     if isinstance(c, (list, tuple)) and c and isinstance(c[0], (int, float)):
-        return [round(x, 6) for x in c]
+        return [round(x, 5) for x in c]  # ~1 m; boundaries are simplified to ~5 m
     return [round_coords(x) for x in c]
 
 
@@ -101,11 +102,9 @@ def main():
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     _fetch(SENARYO_URL, OUT_DIR / "senaryo.csv")
-    _fetch(BINA_URL, OUT_DIR / "bina.csv")
     _fetch(OVERPASS_URL, OUT_DIR / "osm.json", urllib.parse.urlencode({"data": OVERPASS_QUERY}).encode())
 
     senaryo = read_csv(OUT_DIR / "senaryo.csv")
-    bina = {r["mahalle_uavt"].strip(): r for r in read_csv(OUT_DIR / "bina.csv")}
 
     elements = json.loads((OUT_DIR / "osm.json").read_text(encoding="utf-8"))["elements"]
     ilceler = []
@@ -138,7 +137,6 @@ def main():
 
     ilce_geom = dict(ilceler)
     features, unmatched, stats = [], [], {"pair": 0, "name_in_ilce": 0}
-    bina_join = bina_equal = bina_diff = 0
     for r in senaryo:
         ilce_n, key = normalize_name(r["ilce_adi"]), fold_mahalle(r["mahalle_adi"])
         cand = by_pair.get((ilce_n, key))
@@ -156,26 +154,7 @@ def main():
             o["used"] = True
         geom = unary_union([o["geom"] for o in cand]).simplify(0.00005, preserve_topology=True)
         uavt = r["mahalle_koy_uavt"].strip()
-        props = {
-            "ilce": r["ilce_adi"].strip(), "mahalle": r["mahalle_adi"].strip(), "uavt": uavt,
-            "cok_agir": to_int(r["cok_agir_hasarli_bina_sayisi"]),
-            "agir": to_int(r["agir_hasarli_bina_sayisi"]),
-            "orta": to_int(r["orta_hasarli_bina_sayisi"]),
-            "hafif": to_int(r["hafif_hasarli_bina_sayisi"]),
-            "can_kaybi": to_int(r["can_kaybi_sayisi"]),
-            "agir_yarali": to_int(r["agir_yarali_sayisi"]),
-            "hastanede_tedavi": to_int(r["hastanede_tedavi_sayisi"]),
-            "hafif_yarali": to_int(r["hafif_yarali_sayisi"]),
-            "gecici_barinma": to_int(r["gecici_barinma"]),
-        }
-        b = bina.get(uavt)
-        if b:
-            bina_join += 1
-            age = to_int(b["1980_oncesi"]) + to_int(b["1980-2000_arasi"]) + to_int(b["2000_sonrasi"])
-            floors = to_int(b["1-4 kat_arasi"]) + to_int(b["5-9 kat_arasi"]) + to_int(b["9-19 kat_arasi"])
-            bina_equal += age == floors
-            bina_diff += age != floors
-            props["bina_sayisi"] = age
+        props = {"ilce": r["ilce_adi"].strip(), "mahalle": r["mahalle_adi"].strip(), "uavt": uavt}
         m = mapping(geom)
         features.append({"type": "Feature", "properties": props,
                          "geometry": {"type": m["type"], "coordinates": round_coords(m["coordinates"])}})
@@ -183,20 +162,18 @@ def main():
     fc = {
         "type": "FeatureCollection",
         "metadata": {
-            "title": "İstanbul mahalle bazlı deprem senaryosu (7.5 Mw, gece)",
+            "title": "İstanbul mahalle sınırları",
+            "license": "ODbL 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)",
             "sources": [
-                {"name": "İBB Açık Veri Portalı - Deprem Senaryosu Analiz Sonuçları",
-                 "url": "https://data.ibb.gov.tr/dataset/c13514d9-86b1-4b83-a9b9-1a15cb5f254c",
-                 "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı"},
-                {"name": "İBB Açık Veri Portalı - 2017 Yılı Mahalle Bazlı Bina Sayıları",
-                 "url": "https://data.ibb.gov.tr/dataset/be3582eb-09d7-42f8-84d3-b3817dc9ab0a",
-                 "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı"},
                 {"name": "Mahalle sınırları: OpenStreetMap (Overpass API)",
-                 "attribution": "© OpenStreetMap contributors, ODbL",
+                 "attribution": "© OpenStreetMap katkıcıları, ODbL",
                  "url": "https://www.openstreetmap.org/copyright",
                  "license": "ODbL 1.0"},
+                {"name": "Mahalle adları ve UAVT kodları: İBB Açık Veri Portalı - Deprem Senaryosu Analiz Sonuçları",
+                 "url": "https://data.ibb.gov.tr/dataset/c13514d9-86b1-4b83-a9b9-1a15cb5f254c",
+                 "license": "İstanbul Büyükşehir Belediyesi Açık Veri Lisansı"},
             ],
-            "notes": "bina_sayisi = 1980 öncesi + 1980-2000 + 2000 sonrası (2017). Sınırlar OSM'den eşlenmiş ve sadeleştirilmiştir (0.00005 derece).",
+            "notes": "Sınırlar OSM'den İBB mahalle listesine eşlenmiş ve sadeleştirilmiştir (0.00005 derece), koordinatlar 5 basamağa yuvarlanmıştır.",
         },
         "features": features,
     }
@@ -209,7 +186,6 @@ def main():
 
     n = len(senaryo)
     print(f"eşleşen {len(features)}/{n} ({100*len(features)/n:.1f}%)  ayrıntı={stats}  eşleşmeyen={len(unmatched)}")
-    print(f"bina join: {bina_join}/{n}; yaş toplamı==kat toplamı: {bina_equal}, fark: {bina_diff}")
     print(f"dosya boyutu: {GEOJSON.stat().st_size/1e6:.2f} MB")
     return 0 if len(features) >= 0.95 * n else 1
 

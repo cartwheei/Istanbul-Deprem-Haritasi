@@ -15,16 +15,6 @@
   pointer-events: auto;
 }
 
-.strip-empty {
-  background: var(--paper);
-  border-radius: 10px;
-  box-shadow: var(--shadow);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--ink-2);
-  margin: 0 auto 0 0;
-}
-
 .chip {
   display: grid;
   grid-template-columns: auto 1fr;

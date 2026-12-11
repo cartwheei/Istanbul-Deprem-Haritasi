@@ -5,8 +5,8 @@
 ## Türkçe
 
 Bir adresin İBB mikrobölgeleme çalışmalarına (Anadolu 2009, Avrupa Güneyi 2007)
-göre yer sarsıntısı (PGA) ve sıvılaşma sınıfını, mahallenin 7,5 Mw senaryo
-sonuçlarını ve İstanbul çevresindeki son depremleri (USGS) gösteren ücretsiz harita.
+göre yer sarsıntısı (PGA) ve sıvılaşma sınıfını ve İstanbul çevresindeki son
+depremleri (USGS) gösteren ücretsiz harita.
 
 > Harita **zemini** gösterir, binanızı değil. Veri 2007/2009 tarihlidir, Anadolu
 > Yakası ve Avrupa Yakası Güneyi'ni kapsar (Avrupa kuzeyi kapsam dışı), 250 m
@@ -31,8 +31,7 @@ npm run dev                  # http://localhost:3000
 
 A free map showing the ground-shaking (PGA) and liquefaction class of an address
 per İBB's microzonation studies (Anatolian side 2009, southern European side
-2007), the neighbourhood's 7.5 Mw scenario results, and recent earthquakes
-around Istanbul from USGS.
+2007), and recent earthquakes around Istanbul from USGS.
 
 > The map shows **soil**, not your building. Data is from 2007/2009, covers the
 > Anatolian side and southern European side only, and has 250 m resolution; it
@@ -47,12 +46,20 @@ public Mapbox token, then `npm run dev`. Requires Node.js 22.12+.
   Müdürlüğü mikrobölgeleme raporları – Anadolu Yakası (2009), Avrupa Yakası Güneyi (2007),
   250 m kare: https://depremzemin.ibb.istanbul/ (475 yıllık / 50 yılda %10 esası Avrupa
   raporunda açıkça belirtilir; Anadolu için aynı yöntem ve danışman (OYO) nedeniyle varsayılmıştır)
-- Mahalle bazlı 7,5 Mw gece senaryosu ve 2017 bina sayıları: İBB Açık Veri Portalı
-  (İBB Açık Veri Lisansı): https://data.ibb.gov.tr/
-- Mahalle sınırları: OpenStreetMap katkıcıları (ODbL)
+- Mahalle sınırları: © OpenStreetMap katkıcıları (ODbL); mahalle adları ve UAVT kodları:
+  İBB Açık Veri Portalı (İBB Açık Veri Lisansı): https://data.ibb.gov.tr/
+- Altlık harita: © Mapbox © OpenStreetMap
 - PGA'dan hissedilme şiddeti (MMI) dönüşümü: Wald ve ark. 1999
 - USGS Earthquake API: https://earthquake.usgs.gov/fdsnws/event/1/
 
 ## Lisans / License
 
-MIT
+- **Kod:** [MIT](LICENSE).
+- **Veri dosyaları (`public/data/`):** MIT kapsamında değildir.
+  `mahalle-sinirlari.geojson` OpenStreetMap'ten türetildiği için ODbL 1.0
+  lisanslıdır. PGA ve sıvılaşma dosyaları İBB raporlarından sayısallaştırılmıştır,
+  hakları İBB'ye aittir. Ayrıntılar: [`public/data/LICENSE.md`](public/data/LICENSE.md).
+
+Code is MIT-licensed. Data files are not: the neighbourhood boundaries are ODbL
+(derived from OpenStreetMap) and the PGA and liquefaction layers belong to İBB.
+See [`public/data/LICENSE.md`](public/data/LICENSE.md).

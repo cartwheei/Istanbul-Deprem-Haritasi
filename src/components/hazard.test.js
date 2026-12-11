@@ -88,7 +88,7 @@ describe("constants", () => {
     expect(pgaFillLayer.paint["fill-color"].slice(0, 3)).toEqual(["interpolate", ["linear"], ["get", "pga_rep"]]);
     expect(PGA_RAMP).toHaveLength(5);
     expect(LIQ_CLASSES.AL).toEqual({ label: "Yüksek", color: "#1F4E79" });
-    expect(DATA_FILES.mahalle).toBe("mahalle-senaryo.geojson");
+    expect(DATA_FILES.mahalle).toBe("mahalle-sinirlari.geojson");
     expect(DATA_FILES.pga.avrupa).toBe("pga-avrupa.geojson");
   });
 });

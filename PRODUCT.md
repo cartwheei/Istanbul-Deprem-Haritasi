@@ -31,7 +31,7 @@ A plain-language, address-first reading of İBB's own microzonation ground-shaki
 - Data (vector GeoJSON in `public/data/`, loaded at runtime; built by `scripts/zonation/` and `scripts/mahalle/`):
   - Ground shaking: peak ground acceleration (PGA, g, 475-year return period) digitised from İBB microzonation report figures, 250 m x 250 m cells merged into 5 range bands per side (`pga-anadolu.geojson`, `pga-avrupa.geojson`; properties `pga_min`, `pga_max`, `pga_rep`). Sources: Anadolu Yakası Mikrobölgeleme (İBB, 2009, Şekil 13.5.23) and Avrupa Yakası Güneyi Mikrobölgeleme (İBB, 2007, Şekil 8.3.2.1.7). Felt intensity (MMI) is derived from PGA with Wald et al. 1999 and labelled as an estimate.
   - Liquefaction hazard: classes AL (Yüksek), BL (Orta), CL (Düşük) from the same reports (`sivilasma-<yaka>.geojson`); known to under-count cells, so unmarked means "not marked", never "safe".
-  - Neighbourhoods: 925 mahalle polygons for all Istanbul (OSM boundaries) carrying İBB's 7.5 Mw night scenario results (`mahalle-senaryo.geojson`).
+  - Neighbourhoods: 925 mahalle polygons for all Istanbul (OSM boundaries) with ilçe, mahalle name and UAVT code only (`mahalle-sinirlari.geojson`, ODbL). Scenario figures are no longer shipped.
 - Point lookup (`lookupAt` in `src/components/locationData.js`) returns PGA band, liquefaction class and mahalle for a clicked, searched or located point; the result shows in `LocationCard`.
 - Areas without a study have no data and must never read as low hazard.
 - Terminology: the map shows ground-shaking hazard. It says nothing about buildings and must not imply building safety or risk.
