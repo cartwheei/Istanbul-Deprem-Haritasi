@@ -7,7 +7,7 @@ describe("quakeQueryUrl", () => {
     expect(url.searchParams.get("starttime")).toBe("2026-11-11T10:00:00");
     expect(url.searchParams.has("endtime")).toBe(false);
     expect(url.searchParams.get("orderby")).toBe("time");
-    expect(url.searchParams.get("minlongitude")).toBe("26.4");
+    expect(url.searchParams.get("minlongitude")).toBe("27.9");
   });
 });
 

@@ -77,7 +77,7 @@ function AboutDialog({ open, onClose }) {
 
         <h3>Son depremler</h3>
         <p>
-          Marmara bölgesindeki son 30 günün kayıtları USGS deprem kataloğundan alınır. USGS küçük depremlerin
+          İstanbul ve çevresindeki son 30 günün kayıtları USGS deprem kataloğundan alınır. USGS küçük depremlerin
           çoğunu yayımlamaz. Tam liste için AFAD ve Kandilli Rasathanesi kaynaklarına başvurabilirsiniz.
         </p>
 

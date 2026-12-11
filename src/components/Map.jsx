@@ -39,11 +39,11 @@ if (!MAPBOX_TOKEN) {
   );
 }
 
-// Marmara bölgesi: Marmara Denizi kıyıları ve İstanbul'un tamamı (Karadeniz
-// kıyısı ve Şile dahil). Harita bu kutunun dışına kaydırılamaz. [lng, lat]
+// İstanbul il sınırları (Silivri'den Şile'ye, Karadeniz kıyısından Marmara
+// Denizi'nin İstanbul yarısına). Harita bu kutunun dışına kaydırılamaz. [lng, lat]
 const MAX_BOUNDS = [
-  [26.4, 40.1],
-  [30.4, 41.65],
+  [27.9, 40.55],
+  [30.05, 41.62],
 ];
 const GEOCODER_BBOX = [...MAX_BOUNDS[0], ...MAX_BOUNDS[1]];
 const LOCALE = {

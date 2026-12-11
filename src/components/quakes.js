@@ -1,8 +1,8 @@
 // USGS FDSN query and display helpers for the recent-earthquakes strip.
 
 export const QUAKE_WINDOW_DAYS = 30;
-// Marmara region, the same box the map is bounded to.
-export const QUAKE_BBOX = { minlatitude: 40.1, maxlatitude: 41.65, minlongitude: 26.4, maxlongitude: 30.4 };
+// The same box the map is bounded to (Istanbul province and its sea).
+export const QUAKE_BBOX = { minlatitude: 40.55, maxlatitude: 41.62, minlongitude: 27.9, maxlongitude: 30.05 };
 
 // No endtime: FDSN then defaults to "now", so today's events are included.
 export function quakeQueryUrl(now = new Date()) {
