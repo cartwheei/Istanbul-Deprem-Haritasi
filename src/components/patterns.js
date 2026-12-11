@@ -14,9 +14,9 @@ function draw(size, paint) {
 
 const hatch = () =>
   draw(8, (ctx, s) => {
-    ctx.fillStyle = "rgba(233, 230, 225, 0.92)";
+    ctx.fillStyle = "rgba(128, 124, 118, 0.18)";
     ctx.fillRect(0, 0, s, s);
-    ctx.strokeStyle = "#B8B2A9";
+    ctx.strokeStyle = "rgba(170, 164, 156, 0.75)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, s);

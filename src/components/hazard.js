@@ -26,7 +26,7 @@ export const LIQ_CLASSES = {
 };
 
 export const BASEMAPS = {
-  sade: { label: "Sade", style: "mapbox://styles/mapbox/light-v11" },
+  sade: { label: "Sade", style: "mapbox://styles/mapbox/dark-v11" },
   sokak: { label: "Sokak", style: "mapbox://styles/mapbox/streets-v12" },
   uydu: { label: "Uydu", style: "mapbox://styles/mapbox/satellite-streets-v12" },
 };
@@ -90,7 +90,7 @@ export const mahalleLineLayer = {
   id: "mahalle-line",
   type: "line",
   minzoom: 10.5,
-  paint: { "line-color": "#FFFFFF", "line-opacity": 0.7, "line-width": 0.6 },
+  paint: { "line-color": "#FFFFFF", "line-opacity": 0.35, "line-width": 0.6 },
 };
 
 export const selectionLayers = (key) => {

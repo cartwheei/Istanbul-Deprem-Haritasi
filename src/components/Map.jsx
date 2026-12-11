@@ -60,9 +60,12 @@ const LOCALE = {
   "ScaleControl.Meters": "m",
   "ScaleControl.Kilometers": "km",
 };
-const INITIAL_VIEW = { latitude: 41.0, longitude: 28.98, zoom: 9.4 };
 
 const isNarrow = () => window.matchMedia("(max-width: 700px)").matches;
+// Opens on the city core (both shores of the Bosphorus), not the whole region.
+const INITIAL_VIEW = isNarrow()
+  ? { latitude: 41.0, longitude: 29.02, zoom: 10.2 }
+  : { latitude: 41.0, longitude: 29.0, zoom: 10.9 };
 // Keep the map's visual centre clear of the floating panel, legend and strip.
 const mapPadding = () =>
   isNarrow()
