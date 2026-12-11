@@ -6,16 +6,16 @@ function QuakeStrip({ quakes, selectedId, onSelect, onRetry }) {
   const { state, features } = quakes;
   return (
     <section className="strip" aria-label="Son depremler (USGS)">
-      {state === "loading" && <p className="strip-empty">Depremler yükleniyor…</p>}
+      {state === "loading" && <p className="strip-empty">Son depremler yükleniyor…</p>}
       {state === "error" && (
         <button type="button" className="chip chip-retry" onClick={onRetry}>
           <ResetIcon />
-          <span>Deprem listesi yüklenemedi</span>
-          <time>Yeniden dene</time>
+          <span>Son depremler yüklenemedi</span>
+          <time>Tekrar deneyin</time>
         </button>
       )}
       {state === "ok" && features.length === 0 && (
-        <p className="strip-empty">Son {QUAKE_WINDOW_DAYS} günde Marmara için USGS kaydı yok.</p>
+        <p className="strip-empty">Son {QUAKE_WINDOW_DAYS} günde Marmara bölgesinde USGS kaydı bulunmuyor.</p>
       )}
       {state === "ok" &&
         features.slice(0, 8).map((f) => (

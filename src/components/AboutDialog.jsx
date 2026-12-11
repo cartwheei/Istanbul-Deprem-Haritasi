@@ -34,51 +34,53 @@ function AboutDialog({ open, onClose }) {
           </button>
         </header>
 
-        <h3>Ne gösteriyor?</h3>
+        <h3>Harita neyi gösterir?</h3>
         <p>
-          Büyük bir depremde zeminin ne kadar sert sallanacağını: en büyük yer ivmesi (PGA, g cinsinden), 475
-          yıllık dönüş periyodu (50 yılda %10 aşılma olasılığı). Harita zemini gösterir, binanızı değil; parsel
-          bazlı zemin etüdünün yerini tutmaz.
+          Büyük bir depremde zeminin ne kadar sarsılacağını gösterir. Ölçü, en büyük yer ivmesidir (PGA, g
+          cinsinden) ve 475 yıllık dönüş periyoduna, yani 50 yıl içinde aşılma olasılığı %10 olan sarsıntıya
+          karşılık gelir. Harita zemini gösterir; binaların dayanıklılığı hakkında bilgi vermez ve parsel bazlı
+          zemin etüdünün yerini tutmaz.
         </p>
 
         <h3>Kaynak</h3>
         <p>
-          İBB Deprem ve Zemin İnceleme Müdürlüğü'nün Anadolu Yakası (2009) ve Avrupa Yakası Güneyi (2007)
-          Mikrobölgeleme raporlarındaki PGA haritalarından sayısallaştırılmıştır. Avrupa raporu 475 yıllık esası
-          açıkça belirtir; Anadolu için aynı yöntem ve danışman (OYO) nedeniyle aynı esas varsayılmıştır. Değerler
-          250 m × 250 m'lik karelerle verilir. Karttaki "hissedilme" (MMI), PGA'dan Wald ve ark. (1999)
-          dönüşümüyle hesaplanan tahmini bir değerdir.
+          Veriler, İBB Deprem ve Zemin İnceleme Müdürlüğü'nün Anadolu Yakası (2009) ve Avrupa Yakası Güneyi (2007)
+          Mikrobölgeleme raporlarındaki PGA haritalarından sayısallaştırılmıştır. 475 yıllık esas Avrupa raporunda
+          açıkça belirtilir; Anadolu raporunda aynı yöntem ve danışman (OYO) kullanıldığı için aynı esas kabul
+          edilmiştir. Değerler 250 m × 250 m'lik kareler hâlinde verilir. Sonuç kartındaki hissedilme düzeyi (MMI),
+          PGA değerinden Wald ve diğerleri (1999) dönüşümüyle hesaplanan bir tahmindir.
         </p>
 
         <h3>Sıvılaşma</h3>
         <p>
-          Aynı raporlardaki sıvılaşma tehlikesi haritaları; Yüksek (AL), Orta (BL), Düşük (CL). Haritada nokta
-          dokusuyla gösterilir, nokta sıklaştıkça tehlike artar. Rapor şekilleri tablodakinden daha az kare
-          gösterir, bu yüzden işaretsiz alan "güvenli" demek değildir.
+          Aynı raporlardaki sıvılaşma tehlikesi haritalarına dayanır ve üç sınıfla gösterilir: Yüksek (AL), Orta
+          (BL) ve Düşük (CL). Renk koyulaştıkça tehlike artar. Rapor şekilleri, rapor tablolarındakinden daha az
+          kare içerir; bu nedenle işaretlenmemiş bir alan güvenli olarak değerlendirilmemelidir.
         </p>
 
         <h3>Kapsam</h3>
         <p>
-          Avrupa Yakası'nın kuzeyi ve çalışma dışında kalan alanlar için zemin verisi yoktur; bu alanlar haritada
-          renksiz kalır. Renksiz alan düşük tehlike ya da güvenli demek değildir. Veri 2007 ve 2009 tarihlidir.
+          Avrupa Yakası'nın kuzeyi ve çalışma alanları dışında kalan bölgeler için zemin verisi bulunmamaktadır;
+          bu bölgeler haritada renksiz görünür. Renksiz alan, düşük tehlike veya güvenli bölge anlamına gelmez.
+          Veriler 2007 ve 2009 yıllarına aittir.
         </p>
 
         <h3>Son depremler</h3>
         <p>
-          USGS deprem kataloğundan, Marmara bölgesindeki son 30 günün kayıtları. USGS küçük depremlerin çoğunu
-          yayımlamaz; tam liste için AFAD ve Kandilli'ye bakın.
+          Marmara bölgesindeki son 30 günün kayıtları USGS deprem kataloğundan alınır. USGS küçük depremlerin
+          çoğunu yayımlamaz; tam liste için AFAD ve Kandilli Rasathanesi kaynaklarına başvurabilirsiniz.
         </p>
 
         <ul className="about-links">
           <li><Ext href={LINKS.ibb}>İBB Deprem ve Zemin İnceleme Müdürlüğü</Ext></li>
           <li><Ext href={LINKS.assembly}>Toplanma alanı sorgulama (e-Devlet, AFAD)</Ext></li>
-          <li><Ext href="https://deprem.afad.gov.tr/last-earthquakes">AFAD son depremler</Ext></li>
-          <li><Ext href="http://www.koeri.boun.edu.tr/scripts/lst0.asp">Kandilli son depremler</Ext></li>
+          <li><Ext href="https://deprem.afad.gov.tr/last-earthquakes">AFAD son depremler listesi</Ext></li>
+          <li><Ext href="http://www.koeri.boun.edu.tr/scripts/lst0.asp">Kandilli Rasathanesi son depremler listesi</Ext></li>
         </ul>
 
         <p className="about-credit">
-          Mahalle sınırları © OpenStreetMap katkıcıları (ODbL) · Harita © Mapbox © OpenStreetMap · Geliştiren Alper
-          Emek ·{" "}
+          Mahalle sınırları © OpenStreetMap katkıcıları (ODbL) · Altlık harita © Mapbox © OpenStreetMap ·
+          Geliştiren: Alper Emek ·{" "}
           <a href="https://github.com/cartwheei/Istanbul-Deprem-Haritasi" target="_blank" rel="noreferrer">GitHub</a>{" "}
           ·{" "}
           <a href="https://www.linkedin.com/in/alper-emek-362520159/" target="_blank" rel="noreferrer">LinkedIn</a>{" "}

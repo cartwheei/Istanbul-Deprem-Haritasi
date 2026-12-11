@@ -15,7 +15,7 @@ function Search({ token, bbox, onResult }) {
   useEffect(() => {
     const geocoder = new MapboxGeocoder({
       accessToken: token,
-      placeholder: "Adres, sokak ya da mahalle ara",
+      placeholder: "Adres veya mahalle arayın",
       language: "tr",
       countries: "tr",
       bbox,
@@ -25,7 +25,7 @@ function Search({ token, bbox, onResult }) {
     geocoder.on("result", (e) => onResultRef.current?.(e.result));
     const el = ref.current;
     geocoder.addTo(el);
-    el.querySelector("input")?.setAttribute("aria-label", "Adres ara");
+    el.querySelector("input")?.setAttribute("aria-label", "Adres arama");
     return () => {
       geocoder.onRemove?.();
       el.replaceChildren();
@@ -36,12 +36,14 @@ function Search({ token, bbox, onResult }) {
 }
 
 const Intro = () => (
-  <p className="answer-intro">Adres ara ya da haritaya tıkla: zeminin büyük bir depremde ne kadar sallanacağını gösterelim.</p>
+  <p className="answer-intro">
+    Büyük bir depremde beklenen yer sarsıntısını görmek için adres arayın veya haritada bir noktaya tıklayın.
+  </p>
 );
 
 function AnswerPanel({ token, bbox, card, onSearchResult, onAbout }) {
   return (
-    <section className="panel" aria-label="Adres cevabı">
+    <section className="panel" aria-label="Adres sonucu">
       <header className="panel-head">
         <h1>İstanbul Deprem Haritası</h1>
         <button type="button" className="panel-about" onClick={onAbout} aria-label="Harita hakkında" title="Harita hakkında">

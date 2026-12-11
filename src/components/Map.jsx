@@ -51,7 +51,7 @@ const LOCALE = {
   "NavigationControl.ZoomOut": "Uzaklaştır",
   "NavigationControl.ResetBearing": "Kuzeye döndür",
   "GeolocateControl.FindMyLocation": "Konumumu bul",
-  "GeolocateControl.LocationNotAvailable": "Konum kullanılamıyor",
+  "GeolocateControl.LocationNotAvailable": "Konum bilgisi alınamıyor",
   "AttributionControl.ToggleAttribution": "Harita kaynaklarını göster",
   "AttributionControl.MapFeedback": "Harita geri bildirimi",
   "ScaleControl.Meters": "m",
@@ -80,7 +80,7 @@ function ResetControl({ onClick }) {
     { position: "bottom-right" }
   );
   return createPortal(
-    <button type="button" className="reset-map-button" title="Haritayı sıfırla" aria-label="Haritayı sıfırla" onClick={onClick}>
+    <button type="button" className="reset-map-button" title="Başlangıç görünümüne dön" aria-label="Başlangıç görünümüne dön" onClick={onClick}>
       <ResetIcon />
     </button>,
     container

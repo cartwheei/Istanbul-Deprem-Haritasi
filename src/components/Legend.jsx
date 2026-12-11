@@ -17,13 +17,13 @@ const Legend = ({ showLiquefaction, onToggleLiquefaction, transparency, onTransp
         <div className="legend-body">
           <div className="legend-group">
             <div className="legend-label">
-              Yer ivmesi, g <small>475 yıllık</small>
+              Yer ivmesi (g) <small>475 yıllık</small>
             </div>
             <div className="legend-ramp" aria-hidden="true" />
             <div className="legend-ticks" aria-hidden="true">
               <span>0,2</span><span>0,4</span><span>0,6</span><span>0,8</span><span>1,0</span>
             </div>
-            <p className="visually-hidden">Açık renkten koyuya doğru yer ivmesi 0,2 g'den 1,0 g ve üstüne artar.</p>
+            <p className="visually-hidden">Renk koyulaştıkça yer ivmesi 0,2 g'den 1,0 g ve üzerine yükselir.</p>
           </div>
 
           <div className="legend-group">
@@ -43,7 +43,7 @@ const Legend = ({ showLiquefaction, onToggleLiquefaction, transparency, onTransp
                 </li>
               ))}
             </ul>
-            <p className="legend-nodata">Renksiz alan: zemin verisi yok, güvenli demek değil.</p>
+            <p className="legend-nodata">Renksiz alanlarda zemin verisi bulunmuyor. Bu, güvenli oldukları anlamına gelmez.</p>
           </div>
 
           <div className="legend-group">

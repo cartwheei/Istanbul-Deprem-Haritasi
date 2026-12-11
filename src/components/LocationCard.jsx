@@ -4,7 +4,7 @@ import { ExternalIcon } from "./icons";
 import "./LocationCard.css";
 
 const stateText = (state) =>
-  state === "loading" ? "Zemin verisi yükleniyor…" : "Zemin verisi yüklenemedi. Sayfayı yenileyip tekrar dene.";
+  state === "loading" ? "Zemin verisi yükleniyor…" : "Zemin verisi yüklenemedi. Sayfayı yenileyip tekrar deneyin.";
 
 function Scale({ pga }) {
   const lo = pga.pga_min ?? 0.2;
@@ -57,8 +57,8 @@ function GroundAnswer({ pga, liq, status }) {
       </p>
       <Action />
       <p className="answer-source">
-        {study ? `${study.title} (${study.year})` : "İBB mikrobölgeleme"} · 475 yıllık tehlike · 250 m kare.
-        Zemini gösterir, binayı değil.
+        Kaynak: {study ? `${study.title} Raporu (${study.year})` : "İBB mikrobölgeleme raporları"}. 475 yıllık dönüş
+        periyodu, 250 m çözünürlük. Bina dayanıklılığı hakkında bilgi vermez.
       </p>
     </>
   );
@@ -68,7 +68,8 @@ function NoGroundData() {
   return (
     <>
       <p className="answer-nodata">
-        <strong>Zemin sarsıntısı verisi yok.</strong> Bu, sarsıntının düşük olacağı anlamına gelmez.
+        <strong>Bu nokta için zemin sarsıntısı verisi bulunmuyor.</strong> Veri olmaması, sarsıntının düşük olacağı
+        anlamına gelmez.
       </p>
       <Action />
     </>

@@ -16,11 +16,11 @@ describe("LocationCard", () => {
     expect(html).toContain("Kadıköy · Anadolu Yakası");
     expect(html).toContain('<span class="answer-felt">Şiddetli sarsıntı</span>');
     expect(html).toContain("0,50–0,65 g");
-    expect(html).toContain("İBB Anadolu Yakası Mikrobölgeleme (2009)");
+    expect(html).toContain("İBB Anadolu Yakası Mikrobölgeleme Raporu (2009)");
   });
   it("says no data never means low hazard", () => {
     const html = render({ mahalle });
-    expect(html).toContain("Zemin sarsıntısı verisi yok.");
+    expect(html).toContain("Bu nokta için zemin sarsıntısı verisi bulunmuyor.");
     expect(html).toContain("düşük olacağı anlamına gelmez");
   });
   it("marks unmarked liquefaction as unmarked, not safe", () => {
@@ -34,7 +34,7 @@ describe("LocationCard", () => {
     expect(render({ status: { pga: "loading", liq: "ok", mahalle: "ok" } })).toContain("Zemin verisi yükleniyor");
     const err = render({ status: { pga: "error", liq: "ok", mahalle: "ok" } });
     expect(err).toContain("Zemin verisi yüklenemedi");
-    expect(err).not.toContain("verisi yok");
+    expect(err).not.toContain("verisi bulunmuyor");
   });
   it("shows no scenario figures or building-risk link", () => {
     const html = render({ pga, mahalle: { ...mahalle, can_kaybi: 12, agir: 3 } });
