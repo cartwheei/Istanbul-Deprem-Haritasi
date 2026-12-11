@@ -34,7 +34,7 @@ per İBB's microzonation studies (Anatolian side 2009, southern European side
 2007), and recent earthquakes around Istanbul from USGS.
 
 > The map shows **soil**, not your building. Data is from 2007/2009, covers the
-> Anatolian side and southern European side only, and has 250 m resolution; it
+> Anatolian side and southern European side only, and has 250 m resolution. It
 > does not replace a parcel-level soil survey.
 
 Run: `npm install`, copy `.env.example` to `.env.local` and set a URL-restricted

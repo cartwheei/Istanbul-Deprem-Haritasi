@@ -20,8 +20,8 @@ Each file's source and terms are listed below.
   İstanbul Büyükşehir Belediyesi Açık Veri Lisansı.
 - Üretim: `scripts/mahalle/build_mahalle.py`
 
-Attribution: © OpenStreetMap contributors (ODbL 1.0); neighbourhood names and
-UAVT codes from the İBB Open Data Portal (İBB Open Data Licence).
+Attribution: © OpenStreetMap contributors (ODbL 1.0). Neighbourhood names and
+UAVT codes come from the İBB Open Data Portal (İBB Open Data Licence).
 
 ## `pga-anadolu.geojson`, `pga-avrupa.geojson`, `sivilasma-anadolu.geojson`, `sivilasma-avrupa.geojson`
 
@@ -41,5 +41,5 @@ En büyük yer ivmesi (PGA) ve sıvılaşma tehlikesi sınıfları, 250 m × 250
   başvurun.
 
 Rights to the underlying data belong to the Istanbul Metropolitan Municipality
-(İBB). This project grants no licence for these files; they are provided with
+(İBB). This project grants no licence for these files. They are provided with
 attribution for public information. Check İBB's terms before reuse.
