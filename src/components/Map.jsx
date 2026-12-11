@@ -188,6 +188,9 @@ function Map() {
   const [transparency, setTransparency] = useState(DEFAULT_TRANSPARENCY);
   const [basemap, setBasemap] = useState("sade");
   const [aboutOpen, setAboutOpen] = useState(false);
+  // "idle" | "locating" | "denied" | "unavailable"
+  const [locating, setLocating] = useState("idle");
+  const geolocateRef = useRef(null);
   const { files, pgaCollection, liqCollection, mahalleCollection } = useHazardData();
   const [quakes, reloadQuakes] = useQuakes();
 
@@ -342,8 +345,13 @@ function Map() {
         <ScaleControl position="bottom-right" />
         <NavigationControl position="bottom-right" showCompass={false} />
         <GeolocateControl
+          ref={geolocateRef}
           position="bottom-right"
-          onGeolocate={(e) => selectPoint([e.coords.longitude, e.coords.latitude], "Konumunuz", { fly: true })}
+          onGeolocate={(e) => {
+            setLocating("idle");
+            selectPoint([e.coords.longitude, e.coords.latitude], "Konumunuz", { fly: true });
+          }}
+          onError={(e) => setLocating(e.code === 1 ? "denied" : "unavailable")}
         />
         <ResetControl onClick={resetMap} />
       </MapGL>
@@ -354,6 +362,12 @@ function Map() {
         card={cardData}
         onSearchResult={(r) => selectPoint(r.center, r.text, { fly: true })}
         onAbout={() => setAboutOpen(true)}
+        locating={locating}
+        onLocate={() => {
+          setLocating("locating");
+          // The map control does the work, so the blue position dot appears too.
+          if (geolocateRef.current?.trigger() === false) setLocating("unavailable");
+        }}
       />
       <Legend
         showLiquefaction={showLiq}

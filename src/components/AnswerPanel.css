@@ -119,6 +119,53 @@
   background: var(--fill);
 }
 
+.locate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 2.375rem;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--fs-base);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+}
+
+.locate:hover {
+  background: #000;
+}
+
+.locate.is-secondary {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.locate.is-secondary:hover {
+  background: var(--fill-hover);
+}
+
+.locate:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.locate .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.locate-note {
+  margin-top: 0.375rem;
+  font-size: var(--fs-sm);
+  color: var(--danger);
+}
+
 .answer-intro {
   margin-top: 0.5rem;
   font-size: var(--fs-base);

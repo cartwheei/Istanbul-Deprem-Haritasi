@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import MapboxGeocoder from "@mapbox/mapbox-gl-geocoder";
 import "@mapbox/mapbox-gl-geocoder/dist/mapbox-gl-geocoder.css";
 import LocationCard from "./LocationCard";
-import { InfoIcon } from "./icons";
+import { InfoIcon, LocateIcon } from "./icons";
 import "./AnswerPanel.css";
 
 function Search({ token, bbox, onResult }) {
@@ -37,11 +37,40 @@ function Search({ token, bbox, onResult }) {
 
 const Intro = () => (
   <p className="answer-intro">
-    Büyük bir depremde beklenen yer sarsıntısını görmek için adres arayın veya haritada bir noktaya tıklayın.
+    Büyük bir depremde beklenen yer sarsıntısını görmek için konumunuzu kullanın, adres arayın veya haritada
+    bir noktaya tıklayın.
   </p>
 );
 
-function AnswerPanel({ token, bbox, card, onSearchResult, onAbout }) {
+const LOCATE_NOTE = {
+  denied: "Konum izni verilmedi. Tarayıcı ayarlarından izin verebilir veya adres arayabilirsiniz.",
+  unavailable: "Konum alınamadı. Adres arayarak devam edebilirsiniz.",
+};
+
+function Locate({ state, secondary, onLocate }) {
+  const busy = state === "locating";
+  return (
+    <>
+      <button
+        type="button"
+        className={`locate${secondary ? " is-secondary" : ""}`}
+        onClick={onLocate}
+        disabled={busy}
+        aria-busy={busy}
+      >
+        <LocateIcon />
+        {busy ? "Konum alınıyor…" : "Konumumu kullan"}
+      </button>
+      {LOCATE_NOTE[state] && (
+        <p className="locate-note" role="status">
+          {LOCATE_NOTE[state]}
+        </p>
+      )}
+    </>
+  );
+}
+
+function AnswerPanel({ token, bbox, card, onSearchResult, onAbout, locating, onLocate }) {
   return (
     <section className="panel" aria-label="Adres sonucu">
       <header className="panel-head">
@@ -56,6 +85,7 @@ function AnswerPanel({ token, bbox, card, onSearchResult, onAbout }) {
         </button>
       </header>
       <Search token={token} bbox={bbox} onResult={onSearchResult} />
+      <Locate state={locating} secondary={Boolean(card)} onLocate={onLocate} />
       <div aria-live="polite">{card ? <LocationCard {...card} /> : <Intro />}</div>
     </section>
   );
