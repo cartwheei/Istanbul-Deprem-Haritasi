@@ -31,8 +31,6 @@ export const BASEMAPS = {
   uydu: { label: "Uydu", style: "mapbox://styles/mapbox/satellite-streets-v12" },
 };
 
-export const NO_DATA_PATTERN = "no-data-hatch";
-
 // Default analysis-layer transparency (0–100). 40 means 60 % opaque.
 export const DEFAULT_TRANSPARENCY = 40;
 export const opacityFrom = (transparency) => Math.round(100 - transparency) / 100;
@@ -60,32 +58,8 @@ export const liqLineLayer = {
   paint: { "line-color": liqColor, "line-width": 1.2, "line-opacity": 0.95 },
 };
 
-// Mahalle polygons cover all of Istanbul; drawn under the hazard layers they
-// mark every place without ground data with a hatch, never as "low".
-// Only mahalle without any ground data get the hatch (see markGroundCoverage).
-export const noDataLayer = {
-  id: "no-data",
-  type: "fill",
-  filter: ["!", ["get", "hasGround"]],
-  paint: { "fill-pattern": NO_DATA_PATTERN },
-};
-
-// Sample a mahalle at its bbox centre and along its outer ring; if any sample
-// falls inside a PGA polygon the mahalle counts as covered.
-export function markGroundCoverage(mahalleFc, pgaCollections) {
-  const features = (mahalleFc?.features ?? []).map((f) => {
-    const outer = (f.geometry.type === "Polygon" ? f.geometry.coordinates : f.geometry.coordinates[0])[0];
-    const xs = outer.map((c) => c[0]);
-    const ys = outer.map((c) => c[1]);
-    const samples = [[(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]];
-    const step = Math.max(1, Math.floor(outer.length / 8));
-    for (let i = 0; i < outer.length; i += step) samples.push(outer[i]);
-    const hasGround = samples.some((p) => findFeatureAt(pgaCollections, p));
-    return { ...f, properties: { ...f.properties, hasGround } };
-  });
-  return { type: "FeatureCollection", features };
-}
-
+// Mahalle polygons cover all of Istanbul; they carry the place name and the
+// selection outline. Places without ground data stay uncoloured on purpose.
 export const mahalleLineLayer = {
   id: "mahalle-line",
   type: "line",

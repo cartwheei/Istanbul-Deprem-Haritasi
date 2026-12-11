@@ -43,10 +43,7 @@ const Legend = ({ showLiquefaction, onToggleLiquefaction, transparency, onTransp
                 </li>
               ))}
             </ul>
-            <div className="legend-nodata">
-              <i className="legend-swatch legend-swatch-nodata" aria-hidden="true" />
-              Zemin verisi yok
-            </div>
+            <p className="legend-nodata">Renksiz alan: zemin verisi yok, güvenli demek değil.</p>
           </div>
 
           <div className="legend-group">

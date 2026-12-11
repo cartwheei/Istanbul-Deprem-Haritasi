@@ -74,8 +74,7 @@
   color: var(--ink-2);
   border-radius: 8px;
   padding: 0.5rem 0.625rem;
-  background: repeating-linear-gradient(45deg, var(--fill) 0 6px, #fff 6px 12px);
-  border: 1px solid #ddd9d3;
+  background: var(--fill);
 }
 
 .answer-nodata strong {

@@ -25,7 +25,6 @@
   --paper: #ffffff;
   --danger: #8a2a1e;
   --ramp: linear-gradient(90deg, #f6ebc8 0%, #edc27a 25%, #d98a45 50%, #b0503a 75%, #6b2438 100%);
-  --hatch: repeating-linear-gradient(45deg, #b8b2a9 0 1px, #e9e6e1 1px 5px);
   --dots-al: radial-gradient(#16202b 1.15px, transparent 1.35px) 0 0 / 4px 4px;
   --dots-bl: radial-gradient(#16202b 0.95px, transparent 1.15px) 0 0 / 6px 6px;
   --dots-cl: radial-gradient(#16202b 0.85px, transparent 1.05px) 0 0 / 9px 9px;

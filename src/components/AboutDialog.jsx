@@ -60,7 +60,7 @@ function AboutDialog({ open, onClose }) {
         <h3>Kapsam</h3>
         <p>
           Avrupa Yakası'nın kuzeyi ve çalışma dışında kalan alanlar için zemin verisi yoktur; bu alanlar haritada
-          taralı görünür ve düşük tehlike anlamına gelmez. Veri 2007 ve 2009 tarihlidir.
+          renksiz kalır. Renksiz alan düşük tehlike ya da güvenli demek değildir. Veri 2007 ve 2009 tarihlidir.
         </p>
 
         <h3>Son depremler</h3>

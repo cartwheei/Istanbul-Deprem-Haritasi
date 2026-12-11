@@ -89,8 +89,7 @@
   justify-content: space-between;
 }
 
-.legend-liq li,
-.legend-nodata {
+.legend-liq li {
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -98,7 +97,10 @@
 }
 
 .legend-nodata {
-  margin-top: 0.4rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
 .legend-swatch {
@@ -107,11 +109,6 @@
   height: 0.75rem;
   border-radius: 2px;
   flex: none;
-}
-
-.legend-swatch-nodata {
-  background: var(--hatch);
-  border: 1px solid #b8b2a9;
 }
 
 .legend-range output {

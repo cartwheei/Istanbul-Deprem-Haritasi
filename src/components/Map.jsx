@@ -23,14 +23,11 @@ import {
   liqFillLayer,
   liqLineLayer,
   mahalleLineLayer,
-  markGroundCoverage,
-  noDataLayer,
   opacityFrom,
   pgaFillLayer,
   selectionLayers,
 } from "./hazard";
 import { lookupAt } from "./locationData";
-import { addMapPatterns } from "./patterns";
 import { formatMag, formatWhen, placeTr, quakeQueryUrl } from "./quakes";
 import "./Map.css";
 
@@ -132,12 +129,7 @@ function useHazardData() {
 
   const pgaCollection = useMemo(() => merged(files.pga), [files.pga]);
   const liqCollection = useMemo(() => merged(files.liq), [files.liq]);
-  // Hatch only the mahalle with no ground data, once every PGA file settled.
-  const mahalleCollection = useMemo(() => {
-    const fc = merged(files.mahalle);
-    if (files.pga.some((f) => f.state === "loading")) return { ...fc, features: [] };
-    return markGroundCoverage(fc, files.pga.filter((f) => f.state === "ok").map((f) => f.fc));
-  }, [files.mahalle, files.pga]);
+  const mahalleCollection = useMemo(() => merged(files.mahalle), [files.mahalle]);
   return { files, pgaCollection, liqCollection, mahalleCollection };
 }
 
@@ -195,7 +187,7 @@ function Map() {
     const map = mapRef.current?.getMap();
     if (!map) return;
     // Turkish names on the basemap where Mapbox has them; again after every
-    // basemap switch, which also drops the canvas patterns.
+    // basemap switch.
     const localize = () => {
       for (const layer of map.getStyle().layers) {
         if (layer.type === "symbol" && map.getLayoutProperty(layer.id, "text-field")) {
@@ -205,8 +197,6 @@ function Map() {
     };
     localize();
     map.on("style.load", localize);
-    map.on("styleimagemissing", () => addMapPatterns(map));
-    addMapPatterns(map);
     map.setPadding(mapPadding());
     setReady(true);
   }, []);
@@ -281,9 +271,6 @@ function Map() {
       >
         {ready && (
           <>
-            <Source id="mahalle" type="geojson" data={mahalleCollection}>
-              <Layer {...noDataLayer} />
-            </Source>
             <Source id="pga" type="geojson" data={pgaCollection}>
               <Layer {...pgaFillLayer} paint={{ ...pgaFillLayer.paint, "fill-opacity": opacity }} />
             </Source>
