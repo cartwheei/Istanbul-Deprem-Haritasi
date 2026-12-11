@@ -27,13 +27,14 @@ const Legend = ({ showLiquefaction, onToggleLiquefaction, transparency, onTransp
           </div>
 
           <div className="legend-group">
-            <label className="legend-label legend-toggle">
+            <label className={`legend-switch${showLiquefaction ? " is-on" : ""}`}>
+              <span>Sıvılaşma katmanı</span>
               <input
                 type="checkbox"
+                role="switch"
                 checked={showLiquefaction}
                 onChange={(e) => onToggleLiquefaction(e.target.checked)}
               />
-              Sıvılaşma
             </label>
             <ul className="legend-liq">
               {Object.entries(LIQ_CLASSES).map(([key, { label, color }]) => (

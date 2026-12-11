@@ -39,10 +39,11 @@ if (!MAPBOX_TOKEN) {
   );
 }
 
-// İstanbul, Bursa ve Tekirdağ için sınırlar [lng, lat]
+// Marmara bölgesi: Marmara Denizi kıyıları ve İstanbul'un tamamı (Karadeniz
+// kıyısı ve Şile dahil). Harita bu kutunun dışına kaydırılamaz. [lng, lat]
 const MAX_BOUNDS = [
-  [26.5, 39.8],
-  [30.8, 41.8],
+  [26.4, 40.1],
+  [30.4, 41.65],
 ];
 const GEOCODER_BBOX = [...MAX_BOUNDS[0], ...MAX_BOUNDS[1]];
 const LOCALE = {
@@ -59,15 +60,22 @@ const LOCALE = {
 };
 
 const isNarrow = () => window.matchMedia("(max-width: 700px)").matches;
-// Opens on the city core (both shores of the Bosphorus), not the whole region.
-const INITIAL_VIEW = isNarrow()
-  ? { latitude: 41.0, longitude: 29.02, zoom: 10.2 }
-  : { latitude: 41.0, longitude: 29.0, zoom: 10.9 };
-// Keep the map's visual centre clear of the floating panel, legend and strip.
-const mapPadding = () =>
+// Extent of the ground-shaking data (both PGA files); the map opens fitted to it.
+const DATA_EXTENT = [
+  [28.67, 40.8],
+  [29.46, 41.1],
+];
+// Room taken by the floating panel and legend. Used only for one-off camera
+// moves: a persistent map padding would let the view escape MAX_BOUNDS.
+const overlayInsets = () =>
   isNarrow()
-    ? { top: 56, bottom: Math.round(window.innerHeight * 0.3), left: 0, right: 0 }
-    : { top: 16, bottom: 72, left: 344, right: 240 };
+    ? { top: 64, bottom: Math.round(window.innerHeight * 0.3), left: 16, right: 16 }
+    : { top: 24, bottom: 24, left: 352, right: 248 };
+// Shift a flyTo target so it lands in the free part of the screen.
+const freeAreaOffset = () => {
+  const p = overlayInsets();
+  return [(p.left - p.right) / 2, (p.top - p.bottom) / 2];
+};
 
 function ResetControl({ onClick }) {
   const [container] = useState(() => {
@@ -197,20 +205,19 @@ function Map() {
     };
     localize();
     map.on("style.load", localize);
-    map.setPadding(mapPadding());
     setReady(true);
-  }, []);
-
-  useEffect(() => {
-    const onResize = () => mapRef.current?.getMap().setPadding(mapPadding());
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
   }, []);
 
   const selectPoint = useCallback((point, place, { fly } = {}) => {
     setCard({ point, place });
     setQuakeId(null);
-    if (fly) mapRef.current?.flyTo({ center: point, zoom: Math.max(mapRef.current.getZoom(), 13.5), speed: 1.4 });
+    if (fly)
+      mapRef.current?.flyTo({
+        center: point,
+        zoom: Math.max(mapRef.current.getZoom(), 13.5),
+        offset: freeAreaOffset(),
+        speed: 1.4,
+      });
   }, []);
 
   const selectQuake = useCallback(
@@ -219,7 +226,12 @@ function Map() {
       if (!f) return;
       setQuakeId(id);
       const [lng, lat] = f.geometry.coordinates;
-      mapRef.current?.flyTo({ center: [lng, lat], zoom: Math.max(mapRef.current.getZoom(), 9.5), speed: 1.2 });
+      mapRef.current?.flyTo({
+        center: [lng, lat],
+        zoom: Math.max(mapRef.current.getZoom(), 9.5),
+        offset: freeAreaOffset(),
+        speed: 1.2,
+      });
     },
     [quakes.features]
   );
@@ -227,7 +239,7 @@ function Map() {
   const resetMap = useCallback(() => {
     setCard(null);
     setQuakeId(null);
-    mapRef.current?.flyTo({ center: [INITIAL_VIEW.longitude, INITIAL_VIEW.latitude], zoom: INITIAL_VIEW.zoom, speed: 1.2 });
+    mapRef.current?.fitBounds(DATA_EXTENT, { padding: overlayInsets(), duration: 1200 });
   }, []);
 
   const onMapClick = useCallback(
@@ -256,12 +268,14 @@ function Map() {
     <div className="map-wrapper">
       <MapGL
         ref={mapRef}
-        initialViewState={INITIAL_VIEW}
+        initialViewState={{ bounds: DATA_EXTENT, fitBoundsOptions: { padding: overlayInsets() } }}
         mapboxAccessToken={MAPBOX_TOKEN}
         mapStyle={BASEMAPS[basemap].style}
         style={{ position: "absolute", inset: 0 }}
         minZoom={8}
         maxBounds={MAX_BOUNDS}
+        // Flat map: Mapbox v3 defaults to globe, which ignores maxBounds.
+        projection="mercator"
         attributionControl={false}
         locale={LOCALE}
         interactiveLayerIds={ready ? ["quakes"] : []}

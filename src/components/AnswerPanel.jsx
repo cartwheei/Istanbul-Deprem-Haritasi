@@ -45,7 +45,12 @@ function AnswerPanel({ token, bbox, card, onSearchResult, onAbout }) {
   return (
     <section className="panel" aria-label="Adres sonucu">
       <header className="panel-head">
-        <h1>İstanbul Deprem Haritası</h1>
+        <div>
+          <h1>İstanbul Deprem Haritası</h1>
+          <p className="panel-tagline">
+            Büyük bir depremde zeminin ne kadar sarsılacağını gösterir · İBB mikrobölgeleme verisi
+          </p>
+        </div>
         <button type="button" className="panel-about" onClick={onAbout} aria-label="Harita hakkında" title="Harita hakkında">
           <InfoIcon />
         </button>

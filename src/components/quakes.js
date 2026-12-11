@@ -2,7 +2,7 @@
 
 export const QUAKE_WINDOW_DAYS = 30;
 // Marmara region, the same box the map is bounded to.
-export const QUAKE_BBOX = { minlatitude: 39.8, maxlatitude: 41.8, minlongitude: 26.5, maxlongitude: 30.8 };
+export const QUAKE_BBOX = { minlatitude: 40.1, maxlatitude: 41.65, minlongitude: 26.4, maxlongitude: 30.4 };
 
 // No endtime: FDSN then defaults to "now", so today's events are included.
 export function quakeQueryUrl(now = new Date()) {
